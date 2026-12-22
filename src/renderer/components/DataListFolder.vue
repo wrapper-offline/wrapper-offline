@@ -1,19 +1,20 @@
 <script setup lang="ts">
 import CheckboxInput from "./controls/CheckboxInput.vue";
-import { Flow, type Folder } from "../interfaces/DataList";
+import { Flow } from "../interfaces/DataList";
 import { inject, ref } from "vue";
 import FolderIconFilled from "./icons/FolderIconFilled.vue";
+import type { FrontendFolder } from "../../shared/responseTypes.ts";
 
 const emit = defineEmits<{
-	entryDelete: [],
-	entryClick: [],
-	entryCtrlClick: [],
-	entryDblClick: [],
-	entryShiftClick: [],
+	delete: [],
+	click: [],
+	ctrlClick: [],
+	dblClick: [],
+	shiftClick: [],
 }>();
 const props = defineProps<{
 	checked: boolean,
-	entry: Folder
+	entry: FrontendFolder
 }>();
 defineExpose({ id:props.entry.id });
 
@@ -24,7 +25,7 @@ const { flow } = inject("flow", { flow:ref(Flow.List) });
  * called when the entry element is clicked, emits event to parent
  */
 function entryElem_click() {
-	emit("entryClick");
+	emit("click");
 }
 
 /**
@@ -32,7 +33,7 @@ function entryElem_click() {
  * flips selection state and emits event
  */
 function entryElem_ctrlClick() {
-	emit("entryCtrlClick");
+	emit("ctrlClick");
 }
 
 /**
@@ -40,7 +41,7 @@ function entryElem_ctrlClick() {
  * does user action and emits event
  */
 function entryElem_dblClick() {
-	emit("entryDblClick");
+	emit("dblClick");
 }
 
 /**
@@ -48,14 +49,14 @@ function entryElem_dblClick() {
  * flips selection state and emits event
  */
 function entryElem_shiftClick() {
-	emit("entryShiftClick");
+	emit("shiftClick");
 }
 
 /**
  * called when the entry has been deleted
  */
 function deleteBtn_click() {
-	emit("entryDelete");
+	emit("delete");
 }
 
 /**
@@ -90,7 +91,7 @@ function entryInfo(key:string) {
 			</div>
 		</div>
 		<div class="text_row">
-			<span :title="entryInfo('name')" v-html="entryInfo('name')"></span>
+			<span :title="entryInfo('title')" v-html="entryInfo('title')"></span>
 			<span>{{ entryInfo('size') }} items</span>
 		</div>
 	</div>
@@ -112,9 +113,9 @@ function entryInfo(key:string) {
 				@click.stop/>
 		</td>
 		<td v-for="columnId in columns" :class="{ title:columnId == 'title' }">
-			<template v-if="columnId == 'title' || columnId == 'name'">
+			<template v-if="columnId == 'title'">
 				<FolderIconFilled :color="entry.color"/>
-				<span :title="entryInfo('name')">{{ entryInfo("name") }}</span>
+				<span :title="entryInfo('title')">{{ entryInfo("title") }}</span>
 			</template>
 			<span v-else>{{ entryInfo(columnId) }}</span>
 		</td>

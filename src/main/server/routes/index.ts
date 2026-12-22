@@ -47,8 +47,9 @@ group.route("POST", "/api_v2/text_component/add", (_, r) => {
 group.route("OPTIONS", "*", (req, res) => {
 	const origin = req.headers.origin;
 	if (
-		!origin.includes("127.0.0.1") &&
-		!(origin.includes("localhost") && !origin.includes("."))
+		origin &&
+		(!origin.includes("127.0.0.1") &&
+		!(origin.includes("localhost") && !origin.includes(".")))
 	) {
 		return res.status(400).end();
 	}
@@ -68,7 +69,7 @@ if (!IS_DEV) {
 		});
 	});
 } else {
-	group.route("*", "*", async (req, res) => {
+	group.route("*", "*", async (_req, res) => {
 		if (res.writableEnded) {
 			return;
 		}

@@ -8,7 +8,7 @@ import type { Watermark } from "../../main/server/models/watermark";
 
 export interface Folder {
 	id: string,
-	name: string,
+	title: string,
 	color: number,
 	folder?: string
 };
@@ -17,7 +17,6 @@ type DatabaseJson = {
 	version: string,
 	assets: Asset[],
 	movies: Movie[],
-	movie_folders: Folder[],
 	watermarks: Watermark[]
 };
 
@@ -27,15 +26,12 @@ type ArrayKey<T> = {
 export type DBJsonArrayKey = ArrayKey<DatabaseJson>;
 type DBJsonArrayProp<K extends DBJsonArrayKey> = DatabaseJson[K][number];
 
-const charMap = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890_-".split("");
-
 export class Database {
 	private path = join(directories.saved, "database.json");
 	private json:DatabaseJson = {
 		version: process.env.WRAPPER_VER as string,
 		assets: [],
 		movies: [],
-		movie_folders: [],
 		watermarks: [],
 	};
 	private static _instance:Database;
@@ -63,7 +59,6 @@ export class Database {
 		if (json.version == "2.0.0") {
 			const oldVer = json.version;
 			json.version = "2.1.0";
-			json.movie_folders = [];
 			const watermarks = this.select("assets", {
 				//@ts-ignore
 				type: "watermark"
@@ -94,8 +89,6 @@ export class Database {
 					asset.theme = (asset as any).themeId;
 					delete (asset as any).themeId;
 				}
-				asset.name = (asset as any).title;
-				delete (asset as any).title;
 			}
 			console.log(`Database upgraded from ${oldVer} to v2.2.0!`);
 		}
@@ -246,6 +239,8 @@ export class Database {
 			}) : category;
 	}
 };
+
+const charMap = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890_-".split("");
 
 /**
  * @summary generates a random id

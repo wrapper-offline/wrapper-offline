@@ -146,144 +146,152 @@ const unwatch = watch(onTTSTab, () => {
 
 		<div v-if="onBehaviorTab" class="tab">
 			<h2>Videos</h2>
-
-			<div class="setting_row">
-				<div class="title">
-					<h3>When double clicking a video</h3>
-					<SelectInput
-						align="right"
-						:options="{
-							'edit': 'Open video editor',
-							'play': 'Open video player',
-							'none': 'Do nothing'
-						}"
-						v-model="onMovieDblclick"
-					/>
+			<div class="settings_block">
+				<div class="setting_row">
+					<div class="title">
+						<h3>When double clicking a video</h3>
+						<SelectInput
+							align="right"
+							:options="{
+								'edit': 'Open video editor',
+								'play': 'Open video player',
+								'none': 'Do nothing'
+							}"
+							v-model="onMovieDblclick"
+						/>
+					</div>
 				</div>
-			</div>
-
-			<div class="setting_row">
-				<div class="title">
-					<h3>After uploading a video</h3>
-					<SelectInput
-						align="right"
-						:options="{
-							'edit': 'Open video editor',
-							'play': 'Open video player',
-							'none': 'Do nothing'
-						}"
-						v-model="onMovieUpload"
-					/>
+	
+				<div class="setting_row">
+					<div class="title">
+						<h3>After uploading a video</h3>
+						<SelectInput
+							align="right"
+							:options="{
+								'edit': 'Open video editor',
+								'play': 'Open video player',
+								'none': 'Do nothing'
+							}"
+							v-model="onMovieUpload"
+						/>
+					</div>
 				</div>
 			</div>
 
 			<h2>Character editor</h2>
-
-			<div class="setting_row binary" @click="fullComponentRotation = !fullComponentRotation">
-				<div class="title">
-					<h3>Enable continuous rotation</h3>
-					<CheckboxInput v-model="fullComponentRotation"/>
+			<div class="settings_block">
+				<div class="setting_row binary" @click="fullComponentRotation = !fullComponentRotation">
+					<div class="title">
+						<h3>Enable continuous rotation</h3>
+						<CheckboxInput v-model="fullComponentRotation"/>
+					</div>
+					<p class="info">This controls whether rotation of components locks out at 180 degrees.</p>
 				</div>
-				<p class="info">This controls whether rotation of components locks out at 180 degrees.</p>
-			</div>
-
-			<div class="setting_row binary" @click="previewAssetOnHover = !previewAssetOnHover">
-				<div class="title">
-					<h3>Preview assets on hover</h3>
-					<CheckboxInput v-model="previewAssetOnHover"/>
+	
+				<div class="setting_row binary" @click="previewAssetOnHover = !previewAssetOnHover">
+					<div class="title">
+						<h3>Preview assets on hover</h3>
+						<CheckboxInput v-model="previewAssetOnHover"/>
+					</div>
+					<p class="info">This controls whether assets show up on the preview while a thumbnail is hovered.</p>
 				</div>
-				<p class="info">This controls whether assets show up on the preview while a thumbnail is hovered.</p>
 			</div>
 
 			<h2>Program</h2>
-
-			<div class="setting_row binary" @click="enableMenuBar = !enableMenuBar">
-				<div class="title">
-					<h3>Enable menu bar</h3>
-					<CheckboxInput v-model="enableMenuBar"/>
+			<div class="settings_block">
+				<div class="setting_row binary" @click="enableMenuBar = !enableMenuBar">
+					<div class="title">
+						<h3>Enable menu bar</h3>
+						<CheckboxInput v-model="enableMenuBar"/>
+					</div>
+					<p class="info">While enabled, the menu bar can be toggled on or off using the Alt key.</p>
 				</div>
-				<p class="info">While enabled, the menu bar can be toggled on or off using the Alt key.</p>
-			</div>
-
-			<div class="setting_row binary" @click="saveLogFiles = !saveLogFiles">
-				<div class="title">
-					<h3>Save log files</h3>
-					<CheckboxInput v-model="saveLogFiles"/>
+	
+				<div class="setting_row binary" @click="saveLogFiles = !saveLogFiles">
+					<div class="title">
+						<h3>Save log files</h3>
+						<CheckboxInput v-model="saveLogFiles"/>
+					</div>
+					<p class="info">Saves everything in the console to the _LOGS folder. This may take up a lot of space if left on.<br/>
+						<i>Applies on next restart.</i></p>
 				</div>
-				<p class="info">Saves everything in the console to the _LOGS folder. This may take up a lot of space if left on.<br/>
-					<i>Applies on next restart.</i></p>
 			</div>
 		</div>
+
 		<div v-if="onAppearanceTab" class="tab">
 			<h2>Program</h2>
-
-			<div class="setting_row">
-				<div class="title">
-					<h3>Theme</h3>
-					<SelectInput
-						align="right"
-						:options="{
-							auto: 'Follow system',
-							light: 'Light',
-							dark: 'Dark'
-						}"
-						v-model="theme"
-					/>
+			<div class="settings_block">
+				<div class="setting_row">
+					<div class="title">
+						<h3>Theme</h3>
+						<SelectInput
+							align="right"
+							:options="{
+								auto: 'Follow system',
+								light: 'Light',
+								dark: 'Dark'
+							}"
+							v-model="theme"
+						/>
+					</div>
+					<p class="info"><i>This does not apply in the video editor.</i></p>
 				</div>
-				<p class="info"><i>This does not apply in the video editor.</i></p>
-			</div>
-
-			<div class="setting_row binary" @click="truncatedThemeList = !truncatedThemeList">
-				<div class="title">
-					<h3>Truncated themelist</h3>
-					<CheckboxInput v-model="truncatedThemeList"/>
+	
+				<div class="setting_row binary" @click="truncatedThemeList = !truncatedThemeList">
+					<div class="title">
+						<h3>Truncated themelist</h3>
+						<CheckboxInput v-model="truncatedThemeList"/>
+					</div>
+					<p class="info">Shows a limited selection of themes.</p>
 				</div>
-				<p class="info">Shows a limited selection of themes.</p>
 			</div>
 
 			<h2>Character editor</h2>
-
-			<div class="setting_row">
-				<div class="title">
-					<h3>Thumbnail colorization</h3>
-					<SelectInput
-						align="right"
-						:options="{
-							dynamic: 'Dynamic',
-							fixed: 'Fixed',
-							classic: 'Classic'
-						}"
-						v-model="assetThumbColor"
-					/>
+			<div class="settings_block">
+				<div class="setting_row">
+					<div class="title">
+						<h3>Thumbnail colorization</h3>
+						<SelectInput
+							align="right"
+							:options="{
+								dynamic: 'Dynamic',
+								fixed: 'Fixed',
+								classic: 'Classic'
+							}"
+							v-model="assetThumbColor"
+						/>
+					</div>
+					<p class="info">This controls how asset thumbnails are colored.</p>
 				</div>
-				<p class="info">This controls how asset thumbnails are colored.</p>
 			</div>
 
 			<h2>Video editor</h2>
-
-			<div class="setting_row">
-				<div class="title">
-					<h3>Aspect ratio</h3>
-					<SelectInput
-						align="right"
-						:options="{
-							true: '16:9',
-							false: '14:9'
-						}"
-						v-model="widescreen"
-					/>
+			<div class="settings_block">
+				<div class="setting_row">
+					<div class="title">
+						<h3>Aspect ratio</h3>
+						<SelectInput
+							align="right"
+							:options="{
+								true: '16:9',
+								false: '14:9'
+							}"
+							v-model="widescreen"
+						/>
+					</div>
 				</div>
-			</div>
-
-			<div class="setting_row binary" @click="showWaveforms = !showWaveforms">
-				<div class="title">
-					<h3>Show waveforms</h3>
-					<CheckboxInput v-model="showWaveforms"/>
+	
+				<div class="setting_row binary" @click="showWaveforms = !showWaveforms">
+					<div class="title">
+						<h3>Show waveforms</h3>
+						<CheckboxInput v-model="showWaveforms"/>
+					</div>
+					<p class="info">Turning this off will show audio info by default,
+						which could potentially boost performance.</p>
 				</div>
-				<p class="info">Turning this off will show audio info by default,
-					which could potentially boost performance.</p>
 			</div>
 		</div>
+
 		<div v-if="onTTSTab" class="tab">
 			<div class="setting_row">
 				<div class="title">
@@ -323,7 +331,10 @@ const unwatch = watch(onTTSTab, () => {
 				</ul>
 			</div>
 		</div>
+
 		<div v-if="onWatermarksTab" class="tab">
+			<h2>Manage watermarks</h2>
+			<p class="info">Upload, delete or set a default watermark</p>
 			<SettingsModalWatermarks/>
 		</div>
 
@@ -339,7 +350,7 @@ const unwatch = watch(onTTSTab, () => {
 	overflow: hidden;
 	padding: 0;
 	width: 776px;
-	height: 400px;
+	height: 500px;
 }
 
 .settings_container .tab_col {
@@ -370,85 +381,133 @@ const unwatch = watch(onTTSTab, () => {
 	color: #fff;
 	cursor: default;
 	font-weight: bold;
+	letter-spacing: -.2px;
 }
 
 .settings_container .tab {
 	flex-grow: 1;
 	overflow-y: scroll;
-	padding: 15px 20px;
+	padding: 30px 0;
 }
 .settings_container .tab h2 {
-	opacity: 0.75;
+	color: hsl(218deg 10% 56%);
 	user-select: none;
 	font-size: 20px;
 	font-weight: normal;
-	line-height: 2.2;
-	margin: 35px 0 10px;
+	line-height: 2;
+	margin: 35px 20px 2px;
 }
 .settings_container .tab h2:first-of-type {
 	margin-top: 0;
 }
-.settings_container .tab .setting_row {
-	border-bottom: 1px solid hsl(254 16% 86% / 1);
+.settings_container .tab p {
+	color: hsl(218deg 10% 56%);
+	user-select: none;
+	font-size: 13px;
+	font-weight: normal;
+	line-height: 1.5;
+	margin: 0 20px 20px;
+}
+
+.settings_container .setting_row {
+	background: hsl(257 14% 96.5%);
 	user-select: none;
 	justify-content: space-between;
+	position: relative;
 	margin: auto;
-	padding: 0 0 12px;
-	margin-bottom: 11px;
+	padding: 8px 20px 12px;
 }
-.settings_container .tab .setting_row .title {
+
+.settings_container .setting_row .title {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
 	min-height: 32px;
 }
-.settings_container .tab .setting_row .title .dropdown {
+.settings_container .setting_row .title h3 {
+	font-weight: normal;
+}
+
+/* controls */
+.settings_container .setting_row .title .dropdown {
 	min-width: 90px;
 }
-.settings_container .tab .setting_row .title .text_input,
-.settings_container .tab .setting_row .title .btn {
+.settings_container .setting_row .title .text_input,
+.settings_container .setting_row .title .btn {
 	margin: 0 0 0 5px;
 }
-.settings_container .tab .setting_row .title .btn {
+.settings_container .setting_row .title .btn {
 	transition: 0.2s var(--button-anim);
 	text-align: center;
 }
-.settings_container .tab .setting_row .title .btn.green {
+.settings_container .setting_row .title .btn.green {
 	background: #41a569;
 	color: #e1fde7;
 }
-.settings_container .tab .setting_row .title .btn.red {
+.settings_container .setting_row .title .btn.red {
 	background: #da4153;
 	color: #fde6e5;
 }
-.settings_container .tab .setting_row .title div.flex {
+.settings_container .setting_row .title div.flex {
 	display: flex;
 }
-.settings_container .tab .setting_row h3 {
+
+.settings_container .setting_row h3 {
 	margin: 0;
 	font-size: 15px;
 }
-.settings_container .tab .setting_row p {
-	color: hsl(0deg 0% 60%);
+.settings_container .setting_row p {
+	color: hsl(218 10% 56%);
 	margin: 0;
 	font-size: 13px;
 	line-height: 22px;
 }
-.settings_container .tab .setting_row.binary {
+.settings_container .setting_row:not(:last-child)::after {
+	content: "";
+	background: hsl(254 16% 86%);
+	display: block;
+	position: absolute;
+	width: calc(100% - 40px);
+	height: 1px;
+	left: 20px;
+	bottom: 0;
+}
+
+.settings_container .setting_row.binary {
 	cursor: pointer;
+}
+.settings_container .setting_row.binary:hover:not(:active) {
+	background: hsl(210 50% 84%);
+}
+.settings_container .setting_row.binary:hover:not(:active)::after {
+	display: none;
+}
+.settings_container .setting_row:last-child {
+	border: none;
 }
 
 html.dark .settings_container .tab_col {
-	border-color: hsl(250deg 11% 21%);
+	border-color: hsl(250 11% 21%);
 }
 html.dark .settings_container .tab_col .tab_btn:hover {
-	background: hsl(250deg 11% 21%);
+	background: hsl(250 11% 21%);
 }
 html.dark .settings_container .tab_col .tab_btn.sel {
 	background: hsl(343 78% 59%);
 }
-html.dark .settings_container .tab .setting_row {
-	border-color: hsl(250deg 11% 21%);
+
+html.dark .settings_container .setting_row {
+	background: hsl(250 9% 17.5%);
+}
+html.dark .settings_container .tab h2,
+html.dark .settings_container .setting_row p {
+	color: hsl(228 8% 65%);
+}
+html.dark .settings_container .setting_row::after {
+	background: hsl(250 11% 21%);
+}
+html.dark .settings_container .setting_row.binary:hover:not(:active) {
+	background: hsl(220 16% 25%);
 }
 
 @media (min-height: 800px) {

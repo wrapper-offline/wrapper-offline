@@ -18,6 +18,16 @@ export interface Movie {
 export default class MovieModel {
 	static folder = directories.saved;
 
+	static list(folderId?:string): Movie[] {
+		let movies = Database.select("movies");
+		if (folderId) {
+			movies = movies.filter(m => m.folder == folderId);
+		} else {
+			movies = movies.filter(m => !m.folder);
+		}
+		return movies;
+	}
+
 	/**
 	 * packs a movie into a zip to be loaded by the videomaker
 	 * @param id movie id
@@ -67,7 +77,7 @@ export default class MovieModel {
 	 * @throws {RangeError} if it doesn't exist
 	 */
 	static delete(id:string): Promise<void> {
-		return new Promise((resolve, reject) => {
+		return new Promise((resolve, _reject) => {
 			Database.delete("movies", id);
 			fs.unlinkSync(join(this.folder, id + ".xml"));
 			fs.unlinkSync(join(this.folder, id + ".png"));
@@ -102,7 +112,7 @@ export default class MovieModel {
 	): Promise<string> {
 		const newMovie = typeof id == "undefined";
 		if (!newMovie && !this.exists(id)) {
-			throw new RangeError("Movie does not exist and you fucking suck");
+			throw new RangeError("Movie does not exist");
 		}
 		id ||= generateId();
 
@@ -137,10 +147,11 @@ export default class MovieModel {
 	 * unpacks a movie zip
 	 * @param body zip containing the movie and its assets
 	 * @param isStarter is the movie being uploaded as a starter
+	 * @throws {RangeError} if it doesn't exist
 	 * @returns movie id
 	 */
 	static upload(body:Buffer, isStarter = false): Promise<string> {
-		return new Promise(async (resolve, reject) => {
+		return new Promise(async (resolve, _reject) => {
 			const id = generateId();
 			const [xml, thumb] = await Parse.unpack(body);
 			fs.writeFileSync(join(this.folder, id + ".xml"), xml);
@@ -166,6 +177,7 @@ export default class MovieModel {
 	/**
 	 * extracts audio information from a movie xml
 	 * @param id movie id
+	 * @throws {RangeError} if it doesn't exist
 	 * @returns list of objects representing audio clips and how they
 	 * should be played
 	 */
@@ -185,7 +197,7 @@ export default class MovieModel {
 		}
 	}[]> {
 		if (!this.exists(id)) {
-			throw "404";
+			throw new RangeError("Movie does not exist");
 		}
 		const filepath = join(this.folder, `${id}.xml`);
 		const xml = fs.readFileSync(filepath);
@@ -196,6 +208,7 @@ export default class MovieModel {
 	/**
 	 * Gets movie metadata from an XML.
 	 * @param id movie id
+	 * @throws {RangeError} if it doesn't exist
 	 * @returns movie information 
 	 */
 	static async extractMeta(id:string): Promise<{
@@ -208,7 +221,7 @@ export default class MovieModel {
 	}> {
 		const filepath = join(this.folder, `${id}.xml`);
 		if (!fs.existsSync(filepath)) {
-			throw "404";
+			throw new RangeError("Movie does not exist");
 		}
 		const buffer = fs.readFileSync(filepath);
 
@@ -246,91 +259,5 @@ export default class MovieModel {
 			durationString: durationStr,
 			sceneCount: count,
 		};
-	}
-
-	/**
-	 * moves a selection of movies or folders to a target folder
-	 * throws '404' if target folder doesn't exist
-	 * @param movies list of movie ids
-	 * @param movieFolders list of movie folders
-	 * @param targetFolderId target folder to move selection to
-	 */
-	static moveToFolder(
-		{
-			movieIds,
-			movieFolderIds
-		}: { movieIds:string[], movieFolderIds:string[] },
-		targetFolderId: string
-	) {
-		// if (targetFolderId == "/") {
-		// 	targetFolderId = undefined;
-		// } else {
-		// 	if (!database.get("movie_folders", targetFolderId)) {
-		// 		throw "t-404";
-		// 	}
-		// }
-		// for (const movieId of movieIds) {
-		// 	const success = database.update("movies", movieId, {
-		// 		parent_id: targetFolderId
-		// 	});
-		// 	if (!success) {
-		// 		throw "m-404";
-		// 	}
-		// }
-		// for (const folderId of movieFolderIds) {
-		// 	const success = database.update("movie_folders", folderId, {
-		// 		parent_id: targetFolderId
-		// 	});
-		// 	if (!success) {
-		// 		throw "f-404";
-		// 	}
-		// }
-	}
-
-	/**
-	 * renames a folder
-	 * @param path folder path
-	 * @param newName new folder name
-	 */
-	static renameFolder(path:string, newName:string) {
-		// let movies = database.select("movies");
-		// movies = movies.filter((m) => m.parent_id && m.parent_id.startsWith(path));
-		// console.log(path)
-		// for (const movie of movies) {
-		// 	const index = path.length;
-		// 	const folders = movie.parent_id.substring(index + 1).split("/");
-		// 	const pathBase = path.split("/").slice(0, -1);
-		// 	let newPath = "";
-		// 	if (pathBase.length > 0) {
-		// 		newPath = pathBase.join("/") + "/";
-		// 	}
-		// 	newPath += newName;
-		// 	if (folders.length > 0) {
-		// 		newPath += folders.map(v => v != "" ? "/" + v : "");
-		// 	}
-		// 	database.update("movies", movie.id, { parent_id:newPath });
-		// }
-	}
-
-	/**
-	 * deletes a folder by moving all moves to parent
-	 * @param path folder path
-	 */
-	static deleteFolder(path:string) {
-		// let newParent = path.split("/").slice(0, -1).join("/") ?? "";
-		// const movies = database.select("movies").filter(m => {
-		// 	return m.parent_id && m.parent_id.startsWith(path)
-		// });
-		// const ids = movies.map(m => [m.id, m.parent_id]);
-		// for (const [id, path] of ids) {
-		// 	let index:number;
-		// 	if (newParent.length == 0) {
-		// 		index = 0;
-		// 	} else {
-		// 		index = path.indexOf(newParent) + newParent.length;
-		// 	}
-		// 	const newPath = path.substring(0, index);
-		// 	database.update("movies", id, { parent_id:newPath });
-		// }
 	}
 };

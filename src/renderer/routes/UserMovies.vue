@@ -8,6 +8,7 @@ import {
 	shallowRef,
 	triggerRef,
 	useTemplateRef,
+	watch,
 	watchEffect
 } from "vue";
 import DataList from "../components/DataList.vue";
@@ -17,10 +18,11 @@ import MovieListOptions from "../components/MovieListOptions.vue";
 import Navbar from "../components/Navbar.vue";
 import NavbarDataListSettings from "../components/NavbarDataListSettings.vue";
 import { useStorage } from "@vueuse/core";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 
 const listTree = useTemplateRef("list-tree");
 const route = useRoute();
+const router = useRouter()
 
 const columns = useStorage<Columns<Movie>>("movieListColumns", {
 	"title": 250,
@@ -122,6 +124,7 @@ function changeSort(key:EntryKey<Movie>) {
 		sort.value = [key, true];
 	}
 	data.value.entries = data.value.entries.sort(compareEntries);
+	triggerRef(data);
 }
 
 /**
@@ -131,8 +134,6 @@ function changeSort(key:EntryKey<Movie>) {
  * @param folderId folder to load
  */
 async function getMovieTree(folderId:string): Promise<{
-	// navbar_parent_folders: NavbarEntry[],
-	navbar_parent_folders: void,
 	list_data: {
 		folders: [],
 		entries: Movie[],
@@ -141,21 +142,17 @@ async function getMovieTree(folderId:string): Promise<{
 async function getMovieTree(folderId?:string) {
 	let url = `${apiServer}/api/movie/list`;
 	if (folderId && folderId.length > 0) {
-		url += `?path=${folderId}`;
+		url += `?folder=${folderId}`;
 	}
 	const res = await fetch(url);
 	if (!res.ok) {
 		return;
 	}
 	const json = await res.json();
-
-	// let parentFolderEntries:NavbarEntry[] | void;
-	let parentFolderEntries:void;
 	return {
-		navbar_parent_folders: parentFolderEntries,
 		list_data: {
-			folders: json.folders,
-			entries: json.movies,
+			folders: [],
+			entries: json,
 		}
 	};
 }
@@ -173,16 +170,28 @@ async function loadMovieList() {
 	}, 20);
 }
 
-watchEffect(async () => {
-	if (!listTree.value) {
-		return;
-	}
-	listTree.value.resetSelection();
-	resetList();
-	folder.value = route.params.folderId as string || "";
-	isLoading.value = true;
-	await loadMovieList();
-});
+watch(
+	() => route.params.folderId,
+	async () => {
+		if (listTree.value) {
+			listTree.value.resetSelection();
+		}
+		resetList();
+		folder.value = route.params.folderId as string || "";
+		isLoading.value = true;
+		await loadMovieList();
+	},
+	{ immediate:true }
+);
+
+function enterFolder(folderId:string) {
+	router.push({
+		name: "movie_list",
+		params: {
+			folderId
+		}
+	});
+}
 
 </script>
 
@@ -205,7 +214,8 @@ watchEffect(async () => {
 				:data-component="MovieListData"
 				:options-component="MovieListOptions"
 				@column-resize="resizeColumn"
-				@sort-change="changeSort"/>
+				@sort-change="changeSort"
+				@enter-folder="enterFolder"/>
 		</div>
 	</div>
 </template>

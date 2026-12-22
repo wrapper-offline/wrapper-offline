@@ -17,7 +17,7 @@ html.dark #right_page_container {
 	background: hsl(250 10% 9% / 1);
 }
 html.dark .page_contents {
-	background: hsl(250 9% 16% / 1);
+	background: hsl(250 10% 16% / 1);
 }
 </style>
 

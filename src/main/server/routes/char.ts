@@ -1,4 +1,4 @@
-import CharModel, { Char } from "../models/char.js";
+import CharModel, { type Char } from "../models/char.js";
 import Database from "../../storage/database";
 import fs from "fs";
 import httpz from "@octanuary/httpz";

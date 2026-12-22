@@ -4,7 +4,7 @@ feel so clean like a money machine
 
 import type { Asset, Prop } from "../models/asset";
 import AssetModel from "../models/asset";
-import { extensions, FileExtension, fromBuffer, fromFile, mimeTypes } from "file-type";
+import { extensions, type FileExtension, fromBuffer, fromFile, mimeTypes } from "file-type";
 import ffmpegPath from "ffmpeg-static";
 import ffprobePath from "@derhuerst/ffprobe-static";
 import { File } from "formidable";
@@ -50,7 +50,7 @@ group.route("POST", "/api_v2/asset/delete/", (req, res) => {
 /*
 list
 */
-group.route("GET", "/api/asset/list", (req, res) => {
+group.route("GET", "/api/asset/list", (_req, res) => {
 	const filter = {
 		type: ["bg", "prop", "sound"] as any as Asset["type"]
 	};
@@ -202,7 +202,7 @@ group.route("POST", "/api_v2/asset/update/", (req, res) => {
 	}
 
 	const update:Partial<Asset> = {
-		name: title
+		title
 	};
 	if (tags) {
 		update.tags = tags;
@@ -246,7 +246,7 @@ group.route("POST", "/api/asset/upload", async (req, res) => {
 
 	const asset:Partial<Asset> = {
 		type: req.body.type,
-		name: req.body.name || filename
+		title: req.body.name || filename
 	};
 
 	try {
@@ -280,23 +280,25 @@ group.route("POST", "/api/asset/upload", async (req, res) => {
 
 			for (const stream of fileInfo.streams) {
 				if (stream.width) {
-					asset.width = stream.width;
+					asset.width = stream.width / 720 * 354;
 				}
 				if (stream.height) {
-					asset.height = stream.height;
+					asset.height = stream.height / 720 * 354;
 				}
 				if (asset.width && asset.height) {
 					break;
 				}
 			}
 
-			const tempVidPath = tempfile(".flv");
+			const tempVidPath = tempfile(".f4v");
 			const tempThumbPath = tempfile(".png");
 			const ffmpeg = spawn(
 				ffmpegPath,
 				[
 					"-v", "error",
 					"-i", filepath,
+					"-vcodec", "libx264",
+					"-acodec", "aac",
 					tempVidPath,
 					"-update", "true",
 					"-frames:v", "1",
@@ -331,6 +333,7 @@ group.route("POST", "/api/asset/upload", async (req, res) => {
 					case "wearable":
 					case "holdable":
 						(asset as Prop).ptype = ptype;
+						break;
 					default:
 						(asset as Prop).ptype = "placeable";
 				}
@@ -424,7 +427,7 @@ group.route("POST", "/goapi/saveSound/", async (req, res) => {
 	const asset:Partial<Asset> = {
 		type: "sound",
 		subtype: req.body.subtype,
-		name: req.body.title
+		title: req.body.title
 	};
 
 	try {
@@ -442,7 +445,7 @@ group.route("POST", "/goapi/saveSound/", async (req, res) => {
 			id = await AssetModel.save(input, "mp3", asset);
 		}
 		res.end(
-			`0<response><asset><id>${id}</id><enc_asset_id>${id}</enc_asset_id><type>sound</type><subtype>${asset.subtype}</subtype><title>${asset.name}</title><published>0</published><tags></tags><duration>${asset.duration}</duration><downloadtype>progressive</downloadtype><file>${id}</file></asset></response>`
+			`0<response><asset><id>${id}</id><enc_asset_id>${id}</enc_asset_id><type>sound</type><subtype>${asset.subtype}</subtype><title>${asset.title}</title><published>0</published><tags></tags><duration>${asset.duration}</duration><downloadtype>progressive</downloadtype><file>${id}</file></asset></response>`
 		);
 	} catch (e) {
 		console.error(req.parsedUrl.pathname, "failed. Error:", e);

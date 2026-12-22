@@ -15,7 +15,7 @@ export enum Flow {
 
 export interface Folder {
 	id: string,
-	name: string,
+	title: string,
 	color: number,
 	size: number,
 	folder?: string

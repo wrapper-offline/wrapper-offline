@@ -27,9 +27,11 @@ import { useElementBounding } from "@vueuse/core";
 
 const emit = defineEmits<{
 	/** emitted when a column has been resized. [id, new width] */
-	columnResize: [EntryKey<Entry>, number],
+	columnResize: [EntryKey<Entry>, number]
 	/** id of the new entry field to sort by */
 	sortChange: [EntryKey<Entry>]
+
+	enterFolder: [string]
 }>();
 const props = defineProps<{
 	data: ShallowRef<{
@@ -73,19 +75,6 @@ function selectAll_click() {
 }
 
 /**
- * called when folder is clicked, navigates to it
- * @param folderId folder id
- */
-// function folder_click(folderId:string) {
-// 	router.push({
-// 		name: route.name,
-// 		params: {
-// 			folderId
-// 		}
-// 	});
-// }
-
-/**
  * called when a movie is deleted, removes it from list
  * @param ids movie ids
  */
@@ -105,6 +94,16 @@ function entry_delete(ids:string[]) {
 function entry_click(id:string) {
 	selection.anchor = 0;
 	selection.entries = [id];
+}
+
+/**
+ * clears previous selection and selects the folder
+ * @param id folder id
+ */
+function folder_click(id:string) {
+	selection.anchor = 0;
+	selection.entries = [id];
+	// emit("enterFolder", id);
 }
 
 /**
@@ -288,7 +287,7 @@ function dragger_down(e:MouseEvent, key:EntryKey<Entry>) {
 	});
 }
 
-const LIST_OVERSCAN = 5;
+const LIST_OVERSCAN = 8;
 const GRID_X_MARGIN = 25;
 const GRID_Y_MARGIN = 20;
 
@@ -379,7 +378,8 @@ watch(
 	[
 		props.data,
 		tbodyTop,
-		spHeight
+		spHeight,
+		scale
 	],
 	refreshVisibleData
 );
@@ -406,46 +406,60 @@ defineExpose({ resetSelection });
 		@click.self="resetSelection"
 		@mouseover="addListeners"
 		@mouseout="removeListeners">
-		<div class="select_mode_options">
-			<div class="side_padding">
-				<CheckboxInput
-					ref="select-all-box"
-					v-bind:model-value="allSelected"
-					@update:model-value="selectAll_click"/>
-			</div>
-			{{ selection.entries.length }} selected
-			<component
-				:is="optionsComponent"
-				:entry="selection.entries"
-				@entry-delete="entry_delete"/>
-		</div>
 
 		<table class="data_list">
 			<thead class="list_head">
 				<tr>
-					<th class="space side_padding"></th>
-					<th
-						v-for="key of columnKeys" 
-						:key="key"
-						class="sort_option"
-						:class="{
-							active: sort[0] == key,
-							desc: sort[1]
-						}"
-						:style="{
-							width: columnWidths[key] + 'px'
-						}"
-						@click.self="column_click(key as EntryKey<Entry>)">
-						{{ locale.list.column_name?.[key as keyof typeof locale.list.column_name] ?? key }}
-						<div
-							v-if="flow == Flow.List"
-							class="dragger"
-							:style="{ marginLeft: (columnWidths[key] || 0) - 10 + 'px' }"
-							@click.prevent.stop.self
-							@mousedown.stop.prevent="(e) => dragger_down(e, key as EntryKey<Entry>)">
-						</div>
+					<th class="static side_padding">
+						<CheckboxInput
+							ref="select-all-box"
+							v-bind:model-value="allSelected"
+							@update:model-value="selectAll_click"/>
 					</th>
-					<th class="space"></th>
+
+					<template v-if="selection.entries.length > 0">
+						<th
+							v-for="key, index of columnKeys" 
+							:key="key"
+							class="static"
+							:style="{
+								width: columnWidths[key] + 'px'
+							}">
+							<span v-if="index == 0">{{ selection.entries.length }} selected</span>
+						</th>
+
+						<th class="static">
+							<component
+								:is="optionsComponent"
+								:entry="selection.entries"
+								@entry-delete="entry_delete"/>
+						</th>
+					</template>
+
+					<template v-else>
+						<th
+							v-for="key of columnKeys" 
+							:key="key"
+							class="column"
+							:class="{
+								active: sort[0] == key,
+								desc: sort[1]
+							}"
+							:style="{
+								width: columnWidths[key] + 'px'
+							}"
+							@click.self="column_click(key as EntryKey<Entry>)">
+							{{ locale.list.column_name?.[key as keyof typeof locale.list.column_name] ?? key }}
+							<div
+								v-if="flow == Flow.List"
+								class="dragger"
+								:style="{ marginLeft: (columnWidths[key] || 0) - 10 + 'px' }"
+								@click.prevent.stop.self
+								@mousedown.stop.prevent="(e) => dragger_down(e, key as EntryKey<Entry>)">
+							</div>
+						</th>
+						<th class="static"></th>
+					</template>
 				</tr>
 			</thead>
 
@@ -459,7 +473,8 @@ defineExpose({ resetSelection });
 					v-for="folder in visibleData.folders"
 					:key="folder.id"
 					:entry="folder"
-					:checked="false"/>
+					:checked="false"
+					@click="folder_click(folder.id)"/>
 
 				<component :is="dataComponent"
 					v-for="entry in visibleData.entries"
@@ -467,18 +482,18 @@ defineExpose({ resetSelection });
 					:entry="entry"
 					:checked="selection.entries.includes(entry.id)"
 					ref="list-row"
-					@entry-delete="entry_delete([ entry.id ])"
-					@entry-click="entry_click(entry.id)"
-					@entry-ctrl-click="entry_ctrlClick(entry.id)"
-					@entry-dbl-click="entry_dblClick()"
-					@entry-shift-click="entry_shiftClick(entry.id)"/>
+					@delete="entry_delete([ entry.id ])"
+					@click="entry_click(entry.id)"
+					@ctrl-click="entry_ctrlClick(entry.id)"
+					@dbl-click="entry_dblClick()"
+					@shift-click="entry_shiftClick(entry.id)"/>
 
 				<!-- sample cell used to get the row height on grid views -->
 				<DataListFolder
 					ref="sample-cell"
 					:entry="{
 						id: 'sample',
-						name: 'hot damn',
+						title: 'hot damn',
 						color: 20200418,
 						size: 43,
 					}"
@@ -503,22 +518,17 @@ defineExpose({ resetSelection });
 	background: repeating-linear-gradient(
 		#0000 0,
 		#0000 v-bind("scale + 'px'"),
-		hsl(257deg 14% 96.5%) v-bind("scale + 'px'"),
-		hsl(257deg 14% 96.5%) calc(v-bind("scale + 'px'") * 2)
+		hsl(257 14% 96.5%) v-bind("scale + 'px'"),
+		hsl(257 14% 96.5%) calc(v-bind("scale + 'px'") * 2)
 	) 0 36px;
+	position: relative;
 	overflow-x: auto;
+	overflow-y: hidden;
 	min-height: 100%;
 }
 
-/***
-list view
-***/
-
 .data_list {
 	--scale: v-bind("scale + 'px'");
-	border-collapse: collapse;
-	border-spacing: 0;
-	table-layout: fixed;
 	width: 100%;
 }
 
@@ -533,105 +543,49 @@ list view
 	height: 30px;
 }
 
-/* loading */
-.dl_container.load_state tbody {
-	transition: none;
-	transform: translateX(-40px);
-	opacity: 0;
-}
-
-/**
-select mode
-**/
-.select_mode_options {
-	background-color: hsl(252deg 16% 94%);
-	opacity: 0;
-	pointer-events: none;
-	transition: none;
-	transform: translateX(-15px);
-	display: flex;
-	height: 0;
-}
-.select_mode_options .side_padding {
-	margin-right: 6px;
-	padding: 1px 6px;
-}
-.dl_container.select_mode .data_list {
-	margin-top: -2px;
-}
-.dl_container.select_mode thead.list_head {
-	border: none;
-	visibility: hidden;
-}
-.dl_container.select_mode thead.list_head .sort_option {
-	line-height: 0;
-	padding: 0 6px;
-}
-.dl_container.select_mode .select_mode_options {
-	opacity: 1;
-	pointer-events: all;
-	padding: 5px 0;
-	transition: transform 0.1s var(--slide-anim);
-	transform: none;
-	position: relative;
-	width: 100%;
-	height: 35px;
-}
-.dl_container.select_mode .select_mode_options::after {
-	content: "";
-	height: 1px;
-	width: 100%;
-	display: block;
-	background-color: hsl(240 12% 76% / 1);
-	position: absolute;
-    margin-top: 30px;
-}
-
-
-/**
-list head
-**/
-
 thead.list_head {
-	background-color: hsl(252deg 16% 94%);
-	border-bottom: 1px solid hsl(240 12% 76% / 1);
+	background-color: hsl(252 16% 94%);
+	border-bottom: 1px solid hsl(240 12% 76%);
 	top: 0;
 }
+
 thead.list_head th {
-	border-color: #bfbeca;
-	top: 0;
+	text-align: left;
 }
-thead.list_head .space.side_padding {
-	border: none;
+
+thead.list_head .static {
+	padding: 4px 6px;
+}
+thead.list_head .static.side_padding {
 	width: 25px;
 }
-thead.list_head .sort_option {
-	color: hsl(218deg 14% 24%);
+
+thead.list_head .column {
+	color: hsl(218 14% 24%);
 	border-radius: 4px 4px 0 0;
 	transition: background 0.2s var(--button-anim);
 	font-weight: normal;
-	text-align: left;
 	line-height: 15px;
 	padding: 10px 6px;
 }
-thead.list_head .sort_option.active {
+thead.list_head .column.active {
 	font-weight: bold;
 }
-thead.list_head .sort_option.active::after {
+thead.list_head .column.active::after {
 	content: "🞃";
 	opacity: 0.7;
 	float: right;
 	transform: translate(-2px, 0);
 }
-thead.list_head .sort_option.active.desc::after {
+thead.list_head .column.active.desc::after {
 	transform: translate(-2px, 0) rotate(180deg);
 }
-thead.list_head .sort_option:hover {
-	background: hsl(338deg 55% 91%);
+thead.list_head .column:hover {
+	background: hsl(338 55% 91%);
 	transition: none;
 }
-/* resize dragger */
-thead.list_head th .dragger {
+
+thead.list_head .dragger {
 	cursor: col-resize;
 	position: absolute;
 	float: right;
@@ -639,16 +593,19 @@ thead.list_head th .dragger {
 	width: 6px;
 	height: 32px;
 }
-thead.list_head th .dragger:hover,
-thead.list_head th .dragger.active {
+thead.list_head .dragger:hover,
+thead.list_head .dragger.active {
 	background: #489cf7a3;
 	transition: background 0.1s ease-in;
 }
 
+.dl_container.list .data_list {
+	display: table;
+	border-collapse: collapse;
+	border-spacing: 0;
+	table-layout: fixed;
+}
 
-/***
-grid view
-***/
 .dl_container.grid {
 	background: #0000;
 }
@@ -673,44 +630,32 @@ grid view
 	max-width: calc(38 * v-bind("scale + 'px'"));
 }
 
-
-.dl_container.grid.select_mode .data_list {
-	margin-top: -1px;
+.dl_container.load_state tbody {
+	transition: none;
+	transform: translateX(-40px);
+	opacity: 0;
 }
 
-
-/**
-dark mode reskinning
-**/
 html.dark .dl_container:not(.grid) {
 	background: repeating-linear-gradient(
 		#0000 0,
 		#0000 v-bind("scale + 'px'"),
-		hsl(250 8% 17.5% / 1) v-bind("scale + 'px'"),
-		hsl(250 8% 17.5% / 1) calc(v-bind("scale + 'px'") * 2)
+		hsl(250 9% 17.5%) v-bind("scale + 'px'"),
+		hsl(250 9% 17.5%) calc(v-bind("scale + 'px'") * 2)
 	) 0 36px;
 }
-html.dark .select_mode_options {
-	background-color: hsl(250 9% 16% / 1);
-}
-html.dark .dl_container.select_mode .select_mode_options::after {
-	background-color: hsl(250 9% 24% / 1);
-}
 html.dark thead.list_head {
-	background-color: hsl(250 9% 16% / 1);
-	border-color: hsl(250 9% 24% / 1);
+	background-color: hsl(250 9% 16%);
+	border-color: hsl(250 9% 24%);
 }
 html.dark thead.list_head th {
 	border-color: #32313f;
 }
-html.dark thead.list_head .sort_option {
-	color: hsl(0deg 0% 92%);
+html.dark thead.list_head .column {
+	color: hsl(0 0% 92%);
 }
-html.dark thead.list_head .sort_option:hover {
-	background: hsl(330 26% 21% / 1);
-}
-html.dark .data_list tbody tr.checked {
-	background: hsl(342 47% 40% / 0.45);
+html.dark thead.list_head .column:hover {
+	background: hsl(330 26% 21%);
 }
 
 </style>

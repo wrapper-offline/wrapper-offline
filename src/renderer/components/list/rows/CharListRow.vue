@@ -222,7 +222,7 @@ function fail(e:Event) {
 			<CharListOptions :entry="entry"/>
 		</div>
 		<div class="data">
-			<span :title="entry.name">{{ entry.name }}</span>
+			<span :title="entry.title">{{ entry.title }}</span>
 		</div>
 	</div>
 </template>

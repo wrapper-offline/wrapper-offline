@@ -2,7 +2,7 @@ import AdmZip from "adm-zip";
 import fs from "fs";
 import httpz from "@octanuary/httpz";
 import Database from "../../storage/database.js";
-import MovieModel, { Movie } from "../models/movie.js";
+import MovieModel from "../models/movie.js";
 
 const group = new httpz.Group();
 
@@ -15,7 +15,7 @@ group.route("*", /\/videomaker\/full\/(\w+)\/tutorial$/, (req, res) => {
 	res.redirect(`/go_full?tray=${theme}&tutorial=0`);
 });
 // video list
-group.route("GET", "/dashboard/videos", (req, res) => {
+group.route("GET", "/dashboard/videos", (_req, res) => {
 	res.redirect("/videos");
 });
 
@@ -43,7 +43,7 @@ info
 group.route("GET", "/api/movie/get_info", (req, res) => {
 	const id = req.query.id;
 	if (!id) {
-		return res.status(400).json({msg:"Movie ID missing."});
+		return res.status(400).json({ msg:"Movie ID missing." });
 	}
 
 	try {
@@ -61,137 +61,9 @@ list
 */
 // movies
 group.route("GET", "/api/movie/list", (req, res) => {
-	const basePath = req.query.path;
-	let movies:Movie[] = Database.select("movies");
-	let folders = [];
-	if (basePath) {
-		movies = movies.filter(m => {
-			return basePath ? m.folder == basePath : !m.folder;
-		});
-	} else {
-		folders.push({
-			id: "starters",
-			name: "Starters",
-			color: 16535421,
-			folder: "api"
-		});
-	}
-	// const folders = Database.select("movie_folders", {
-	// 	parent_id: basePath ? basePath : "/",
-	// });
-	// let folderPath = [];
-	// if (basePath) {
-	// 	let rootFound = false;
-	// 	let currentId = basePath;
-	// 	while (!rootFound) {
-	// 		const dbRes = Database.get("movie_folders", currentId);
-	// 		if (!dbRes) {
-	// 			if (currentId == basePath) {
-	// 				return res.status(404).json({ msg:"Path does not exist" });
-	// 			}
-	// 			res.log(`Parent folder with id "${currentId}" not found, returning with empty folder_path...`);
-	// 			folderPath = [];
-	// 			break;
-	// 		}
-	// 		const folder = dbRes.data;
-	// 		currentId = folder.parent_id;
-	// 		if (currentId == "/") {
-	// 			rootFound = true;
-	// 			currentId = null;
-	// 		}
-	// 		folderPath.unshift({
-	// 			id: folder.id,
-	// 			title: folder.title
-	// 		});
-	// 	}
-	// }
-	res.json({ folder_path:[], folders, movies });
-});
-
-/*
-rename folder
-*/
-group.route("GET", "/api/movie/rename_folder", (req, res) => {
-	const { new:newName, path } = req.query;
-	if (!newName) {
-		return res.status(400).json({msg:"Expected newName parameter"});
-	}
-	if (!path) {
-		return res.status(400).json({msg:"Expected path parameter"});
-	}
-
-	try {
-		MovieModel.renameFolder(path, newName);
-		res.json({status:"ok"});
-	} catch (e) {
-		if (e == "404") {
-			return res.status(404).json({status:"error"});
-		}
-		console.error(req.parsedUrl.pathname, "failed. Error:", e);
-		res.status(500).json({status:"error"});
-	}
-});
-
-/*
-move folder
-*/
-group.route("POST", "/api/movie/move_selection", (req, res) => {
-	/** list of movie ids to move */
-	const movies:string[]|void = req.body.movies;
-	/** list of folder ids to move */
-	const movieFolders:string[]|void = req.body.movie_folders;
-	/** id of the parent folder to move to */
-	const newParentId:string|void = req.body.new_parent_id;
-
-	if ((!movies && !movieFolders) || !newParentId) {
-		return res.status(400).json({msg:"Required parameter is missing"});
-	}
-
-	try {
-		MovieModel.moveToFolder({
-			movieIds: movies || [],
-			movieFolderIds: movieFolders || []
-		}, newParentId);
-		res.json({ status:"ok" });
-	} catch (e) {
-		switch (e) {
-			case "t-404":
-				return res.status(404).json({ status:"Specified target folder does not exist" });
-			case "m-404":
-				return res.status(404).json({ status:"A specified movie does not exist" });
-			case "f-404":
-				return res.status(404).json({ status:"A specified folder does not exist" });
-			default: {
-				console.error(req.parsedUrl.pathname, "failed. Error:", e);
-				res.status(500).json({ status:"error" });
-			}
-		}
-		
-	}
-});
-
-/*
-delete folder
-*/
-/*
-move folder
-*/
-group.route("GET", "/api/movie/delete_folder", (req, res) => {
-	// const { path } = req.query;
-	// if (!path) {
-	// 	return res.status(400).json({msg:"Expected path parameter"});
-	// }
-
-	// try {
-	// 	MovieModel.deleteFolder(path);
-	// 	res.json({status:"ok"});
-	// } catch (e) {
-	// 	if (e == "404") {
-	// 		return res.status(404).json({status:"error"});
-	// 	}
-	// 	console.error(req.parsedUrl.pathname, "failed. Error:", e);
-	// 	res.status(500).json({status:"error"});
-	// }
+	const folderId:string | null = req.query.folder || null;
+	const list = MovieModel.list(folderId || undefined);
+	res.json(list);
 });
 
 /*

@@ -119,7 +119,7 @@ const { class: classList, show = true } = defineProps<{
 }
 
 .modal .contents {
-	background: hsl(252deg 16% 94%);
+	background: hsl(252 16% 94%);
 	overflow: auto;
 	padding: 15px 25px;
 }
@@ -134,10 +134,10 @@ const { class: classList, show = true } = defineProps<{
 
 html.dark .modal .modal_head,
 html.dark .modal .modal_foot {
-	background: hsl(250deg 11% 14%);
+	background: hsl(250 10% 14%);
 }
 html.dark .modal .contents {
-	background: hsl(250deg 11% 17%);
+	background: hsl(250 10% 16%);
 }
 
 

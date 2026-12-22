@@ -10,11 +10,11 @@ import { useRouter } from "vue-router";
 import { useStorage } from "@vueuse/core";
 
 const emit = defineEmits<{
-	entryDelete: [],
-	entryClick: [],
-	entryCtrlClick: [],
-	entryDblClick: [],
-	entryShiftClick: [],
+	delete: [],
+	click: [],
+	ctrlClick: [],
+	dblClick: [],
+	shiftClick: [],
 }>();
 const props = defineProps<{
 	checked: boolean,
@@ -31,7 +31,7 @@ const router = useRouter();
  * called when the entry element is clicked, emits event to parent
  */
 function entryElem_click() {
-	emit("entryClick");
+	emit("click");
 }
 
 /**
@@ -39,7 +39,7 @@ function entryElem_click() {
  * flips selection state and emits event
  */
 function entryElem_ctrlClick() {
-	emit("entryCtrlClick");
+	emit("ctrlClick");
 }
 
 /**
@@ -60,7 +60,7 @@ function entryElem_dblClick() {
 		default:
 			break;
 	}
-	emit("entryDblClick");
+	emit("dblClick");
 }
 
 /**
@@ -68,14 +68,14 @@ function entryElem_dblClick() {
  * flips selection state and emits event
  */
 function entryElem_shiftClick() {
-	emit("entryShiftClick");
+	emit("shiftClick");
 }
 
 /**
  * called when the entry has been deleted
  */
 function deleteBtn_click() {
-	emit("entryDelete");
+	emit("delete");
 }
 
 /**

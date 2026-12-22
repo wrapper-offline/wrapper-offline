@@ -22,7 +22,7 @@ import NavbarDataListSettings from "../components/NavbarDataListSettings.vue";
 const listTree = useTemplateRef("list-tree");
 
 const columns = useStorage<Columns<Asset>>("assetListColumns", {
-	"name": 280,
+	"title": 280,
 	"id": 120,
 	"type": 150
 });
@@ -30,7 +30,7 @@ const columnKeys = computed(() => Object.keys(columns.value));
 const flow = useStorage("movieListFlow", Flow.List);
 const scale = useStorage("assetListScale", 60);
 /** [key, descending] */
-const sort = useStorage<[EntryKey<Asset>, boolean]>("assetListSort", ["name", true]);
+const sort = useStorage<[EntryKey<Asset>, boolean]>("assetListSort", ["title", true]);
 
 const isLoading = ref(true);
 const data = shallowRef<{
@@ -100,6 +100,7 @@ function changeSort(key:EntryKey<Asset>) {
 		sort.value = [key, true];
 	}
 	data.value.entries = data.value.entries.sort(compareEntries);
+	triggerRef(data);
 }
 
 /**

@@ -223,12 +223,6 @@ onMounted(() => {
 		@dragover.prevent.stop=""
 		@drop.prevent.stop="fileDropped"
 		@paste="filePasted">
-		<div class="setting_row">
-			<div>
-				<h3>Manage watermarks</h3>
-				<p>Upload, delete or set a default watermark</p>
-			</div>
-		</div>
 		<div class="watermark_container" ref="wm-container">
 			<div class="upload_button" @click="upload_click">
 				<img src="/img/importer/import.svg" alt="Upload"/>
@@ -282,7 +276,12 @@ onMounted(() => {
 }
 
 .wm_manager .watermark_container {
-	width: calc(100% + 20px);
+	display: grid;
+	grid-template-columns: repeat(auto-fill, 124px);
+	column-gap: 15px;
+	row-gap: 15px;
+	justify-content: center;
+	width: 100%;
 }
 
 .wm_manager .upload_button,
@@ -293,8 +292,6 @@ onMounted(() => {
 	transition: 0.2s var(--button-anim);
 	user-select: none;
 	-webkit-user-drag: none;
-	display: inline-block;
-	margin: 0 14px 16px 0;
 	width: 124px;
 	height: 66px;
 }

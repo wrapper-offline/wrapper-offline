@@ -1,6 +1,6 @@
 export interface Base {
 	id: string,
-	name: string,
+	title: string,
 	tags?: string,
 	type: string,
 };

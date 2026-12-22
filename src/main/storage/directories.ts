@@ -32,7 +32,7 @@ class DirUtil {
 			const { app } = require("electron");
 			return app.getPath("userData");
 		}
-		return join(__dirname, "../../", process.env.USERDATA_DIR);
+		return join(__dirname, "../../", process.env.USERDATA_DIR as string);
 	}
 
 	get static() {
@@ -40,27 +40,27 @@ class DirUtil {
 	}
 
 	get asset() {
-		return join(this.userData, process.env.ASSET_FOLDER);
+		return join(this.userData, process.env.ASSET_FOLDER as string);
 	}
 
 	get cache() {
-		return join(this.userData, process.env.CACHE_FOLDER);
+		return join(this.userData, process.env.CACHE_FOLDER as string);
 	}
 
 	get export() {
-		return join(this.userData, process.env.EXPORT_FOLDER);
+		return join(this.userData, process.env.EXPORT_FOLDER as string);
 	}
 
 	get log() {
-		return join(this.userData, process.env.LOG_FOLDER);
+		return join(this.userData, process.env.LOG_FOLDER as string);
 	}
 
 	get saved() {
-		return join(this.userData, process.env.SAVED_FOLDER);
+		return join(this.userData, process.env.SAVED_FOLDER as string);
 	}
 
 	get store() {
-		return join(this.static, process.env.STORE_URL);
+		return join(this.static, process.env.STORE_URL as string);
 	}
 }
 

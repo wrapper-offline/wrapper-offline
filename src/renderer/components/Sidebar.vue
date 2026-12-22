@@ -498,6 +498,7 @@ links
 	border-radius: 4px;
 	transition: 0.2s var(--button-anim);
 	overflow: hidden;
+	white-space: nowrap;
 	display: flex;
 	margin: 3px 0;
 	height: 35px;
@@ -546,6 +547,8 @@ links
 }
 .app_sidebar .link.sel {
 	background: hsl(238deg 18% 36%);
+	font-weight: bold;
+	letter-spacing: -.2px;
 }
 .app_sidebar .link.sel::after {
 	background: linear-gradient(90deg, #0000 0, hsl(238deg 18% 36%) 10px);
@@ -556,7 +559,7 @@ links
 create button
 **/
 .app_sidebar .link.create {
-	background: hsl(344deg 97% 65%);
+	background: hsl(344 97% 65%);
 	border-bottom-color: #ac0633;
 }
 .app_sidebar .link.create>button,
@@ -565,7 +568,7 @@ create button
 }
 .app_sidebar .link.create::after {
 	content: "";
-	background: linear-gradient(90deg, #0000 0, hsl(344deg 97% 65%) 10px);
+	background: linear-gradient(90deg, #0000 0, hsl(344 97% 65%) 10px);
 	width: 14px;
 	height: 100%;
 }
@@ -656,7 +659,7 @@ html.dark .app_sidebar .link.sel::after {
 }
 /* create button */
 html.dark .app_sidebar .link.create {
-	background: hsl(342deg 58% 54%);
+	background: hsl(344 97% 65%);
 	border-bottom-color: #732137;
 }
 html.dark .app_sidebar .link.create button,
@@ -664,7 +667,7 @@ html.dark .app_sidebar .link.create i {
 	color: #eee;
 }
 html.dark .app_sidebar .link.create::after {
-	background: linear-gradient(90deg, #0000 0, hsl(342deg 58% 54%) 10px);
+	background: linear-gradient(90deg, #0000 0, hsl(344 97% 65%) 10px);
 }
 html.dark .app_sidebar .user_custom .link>button:hover {
 	background: #573344;

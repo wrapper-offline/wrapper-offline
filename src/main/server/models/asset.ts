@@ -9,13 +9,13 @@ export interface Sound {
 	subtype: "bgmusic" | "soundeffect" | "voiceover" | "tts",
 	id: string,
 	duration: number,
-	name: string,
+	title: string,
 	tags?: string,
 };
 export interface Background {
 	type: "bg",
 	id: string,
-	name: string,
+	title: string,
 	tags?: string,
 };
 export interface Prop {
@@ -23,7 +23,7 @@ export interface Prop {
 	subtype: "0",
 	ptype: "placeable" | "headable" | "holdable" | "wearable",
 	id: string,
-	name: string,
+	title: string,
 	tags?: string,
 };
 export interface Video {
@@ -33,7 +33,7 @@ export interface Video {
 	duration: number,
 	width: number,
 	height: number,
-	name: string,
+	title: string,
 	tags?: string,
 };
 export type Asset = Sound | Background | Prop | Video | Char;
@@ -156,16 +156,16 @@ export default class AssetModel {
 	 */
 	static meta2Xml(v:Asset) {
 		// sanitize stuff
-		v.name = (v.name || "").replace(/"/g, "&quot;");
+		v.title = (v.title || "").replace(/"/g, "&quot;");
 
 		let xml;
 		switch (v.type) {
 			case "char": {
-				xml = `<char id="${v.id}" enc_asset_id="${v.id}" name="${v.name || "Untitled"}" cc_theme_id="${v.theme}" thumbnail_url="${API_SERVER}/assets/${v.id}.png" copyable="Y"><tags>${v.tags || ""}</tags></char>`;
+				xml = `<char id="${v.id}" enc_asset_id="${v.id}" name="${v.title || "Untitled"}" cc_theme_id="${v.theme}" thumbnail_url="${API_SERVER}/assets/${v.id}.png" copyable="Y"><tags>${v.tags || ""}</tags></char>`;
 				break;
 			}
 			case "bg": {
-				xml = `<background subtype="0" id="${v.id}" enc_asset_id="${v.id}" name="${v.name}" enable="Y" asset_url="${API_SERVER}/assets/${v.id}"/>`
+				xml = `<background subtype="0" id="${v.id}" enc_asset_id="${v.id}" name="${v.title}" enable="Y" asset_url="${API_SERVER}/assets/${v.id}"/>`
 				break;
 			}
 			// case "movie": {
@@ -174,14 +174,14 @@ export default class AssetModel {
 			// }
 			case "prop": {
 				if (v.subtype == "video") {
-					xml = `<prop subtype="video" id="${v.id}" enc_asset_id="${v.id}" name="${v.name}" enable="Y" placeable="1" facing="left" width="${v.width}" height="${v.height}" asset_url="${API_SERVER}/assets/${v.id}" thumbnail_url="${API_SERVER}/assets/${v.id.slice(0, -3) + "png"}"/>`;
+					xml = `<prop subtype="video" id="${v.id}" enc_asset_id="${v.id}" name="${v.title}" enable="Y" placeable="1" facing="left" width="${v.width}" height="${v.height}" asset_url="${API_SERVER}/assets/${v.id}" thumbnail_url="${API_SERVER}/assets/${v.id.slice(0, -3) + "png"}"/>`;
 				} else {
-					xml = `<prop subtype="0" id="${v.id}" enc_asset_id="${v.id}" name="${v.name}" enable="Y" ${v.ptype}="1" facing="left" width="0" height="0" asset_url="${API_SERVER}/assets/${v.id}"/>`;
+					xml = `<prop subtype="0" id="${v.id}" enc_asset_id="${v.id}" name="${v.title}" enable="Y" ${v.ptype}="1" facing="left" width="0" height="0" asset_url="${API_SERVER}/assets/${v.id}"/>`;
 				}
 				break;
 			}
 			case "sound": {
-				xml = `<sound subtype="${v.subtype}" id="${v.id}" enc_asset_id="${v.id}" name="${v.name}" enable="Y" duration="${v.duration}" downloadtype="progressive"/>`;
+				xml = `<sound subtype="${v.subtype}" id="${v.id}" enc_asset_id="${v.id}" name="${v.title}" enable="Y" duration="${v.duration}" downloadtype="progressive"/>`;
 				break;
 			}
 			default: {

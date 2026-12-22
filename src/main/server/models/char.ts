@@ -9,7 +9,7 @@ export interface Char {
 	type: "char",
 	id: string,
 	theme: string,
-	name: string,
+	title: string,
 	tags?: string,
 };
 

@@ -70,8 +70,8 @@ function assetPreviewClose_click() {
  * called when the asset info has been updated in the preview modal
  * @param param0 object containing new asset info
  */
-function assetInfoUpdated({ name }:Partial<Asset>) {
-	props.entry.name = name || "";
+function assetInfoUpdated({ title }:Partial<Asset>) {
+	props.entry.title = title || "";
 	const origKey = toValue(key);
 	key.value = "";
 	key.value = origKey;
@@ -83,7 +83,7 @@ function assetInfoUpdated({ name }:Partial<Asset>) {
  */
 function entryInfo(field:EntryKey<Asset>): string {
 	switch (field) {
-		case "index": {}
+		case "index": { return ""; }
 		case "type": {
 			const flatType = flattenAssetType(props.entry);
 			//@ts-ignore
@@ -111,8 +111,8 @@ function entryInfo(field:EntryKey<Asset>): string {
 				@dblclick.stop
 				@click.stop/>
 		</td>
-		<td v-for="columnId in columns" :class="{ title:columnId == 'name' }">
-			<template v-if="columnId == 'name'">
+		<td v-for="columnId in columns" :class="{ title:columnId == 'title' }">
+			<template v-if="columnId == 'title'">
 				<AssetImage :asset="entry"/>
 			</template>
 			<span>{{ entryInfo(columnId) }}</span>
