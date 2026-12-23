@@ -524,7 +524,7 @@ defineExpose({ resetSelection });
 		#0000 v-bind("scale + 'px'"),
 		hsl(257 14% 96.5%) v-bind("scale + 'px'"),
 		hsl(257 14% 96.5%) calc(v-bind("scale + 'px'") * 2)
-	) 0 36px;
+	) 0 39px;
 	position: relative;
 	overflow-x: auto;
 	overflow-y: hidden;
@@ -649,9 +649,9 @@ html.dark .dl_container:not(.grid) {
 	background: repeating-linear-gradient(
 		#0000 0,
 		#0000 v-bind("scale + 'px'"),
-		hsl(250 9% 17.5%) v-bind("scale + 'px'"),
-		hsl(250 9% 17.5%) calc(v-bind("scale + 'px'") * 2)
-	) 0 36px;
+		hsl(250 10% 17.5%) v-bind("scale + 'px'"),
+		hsl(250 10% 17.5%) calc(v-bind("scale + 'px'") * 2)
+	) 0 39px;
 }
 html.dark thead.list_head {
 	background-color: hsl(250 9% 16%);

@@ -15,6 +15,8 @@ export interface Movie {
 	folder?: string,
 };
 
+const API_SERVER = `${process.env.API_SERVER_HOST}:${process.env.API_SERVER_PORT}`;
+
 export default class MovieModel {
 	static folder = directories.saved;
 
@@ -259,5 +261,11 @@ export default class MovieModel {
 			durationString: durationStr,
 			sceneCount: count,
 		};
+	}
+
+	static meta2Xml(v:Movie) {
+		v.title = (v.title || "").replace(/"/g, "&quot;");
+		const xml = `<movie id="${v.id}" enc_asset_id="${v.id}" numScene="${v.sceneCount}" title="${v.title}" thumbnail_url="${API_SERVER}/file/movie/thumb/${v.id}"><tags></tags></movie>`;
+		return xml;
 	}
 };

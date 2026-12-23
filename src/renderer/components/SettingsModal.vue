@@ -466,7 +466,7 @@ html.dark .settings_container .tab_col .tab_btn.sel {
 }
 
 html.dark .settings_container .setting_row {
-	background: hsl(250 9% 17.5%);
+	background: hsl(250 10% 17.5%);
 }
 html.dark .settings_container .tab h2,
 html.dark .settings_container .setting_row p {

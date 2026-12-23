@@ -167,10 +167,6 @@ export default class AssetModel {
 				xml = `<background subtype="0" id="${v.id}" enc_asset_id="${v.id}" name="${v.title}" enable="Y" asset_url="${API_SERVER}/assets/${v.id}"/>`
 				break;
 			}
-			// case "movie": {
-			// 	xml = `<movie id="${v.id}" enc_asset_id="${v.id}" numScene="${v.sceneCount}" title="${v.title}" thumbnail_url="${apiServer}/file/movie/thumb/${v.id}"><tags></tags></movie>`;
-			// 	break;
-			// }
 			case "prop": {
 				if (v.subtype == "video") {
 					xml = `<prop subtype="video" id="${v.id}" enc_asset_id="${v.id}" name="${v.title}" enable="Y" placeable="1" facing="left" width="${v.width}" height="${v.height}" asset_url="${API_SERVER}/assets/${v.id}" thumbnail_url="${API_SERVER}/assets/${v.id.slice(0, -3) + "png"}"/>`;

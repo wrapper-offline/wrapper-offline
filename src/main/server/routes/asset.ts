@@ -20,6 +20,7 @@ import { spawn } from "child_process";
 import tempfile from "tempfile";
 
 const group = new httpz.Group();
+const XML_HEADER = process.env.XML_HEADER as string;
 
 /*
 delete
@@ -57,12 +58,24 @@ group.route("GET", "/api/asset/list", (_req, res) => {
 	res.json(AssetModel.list(filter, false));
 });
 group.route("POST", "/api_v2/assets/imported", (req, res) => {
-	if (!req.body.data.type) {
-		return res.status(400).json({msg:"Expected data.type on request body."});
-	}
-	// filter out video props
-	if (req.body.data.type == "prop") {
+	if (!req.body.data.type)
+		return res.status(400).json({ msg:"Expected data.type"} );
+
+	if (req.body.data.type == "prop")
+		// automatically separate image and video props
 		req.body.data.subtype ||= "0";
+	else if (req.body.data.type == "movie") {
+		const movies = MovieModel.list("starters");
+		return res.json({
+			status: "ok",
+			data: {
+				xml: `${
+					XML_HEADER
+				}<ugc more="0">${
+					movies.map(MovieModel.meta2Xml).join("")
+				}</ugc>`
+			}
+		});
 	}
 
 	const filters:Partial<Asset> = {
