@@ -15,39 +15,6 @@ const pendingReplaceId = ref<string | null>(null);
 const watermarks = ref<Watermark[]>([]);
 
 /**
- * requests a list of watermarks from the api server
- */
-async function getWatermarks() {
-	const xhttp = new XMLHttpRequest();
-	xhttp.onreadystatechange = function () {
-		if (this.readyState != 4 || this.status != 200) {
-			return;
-		}
-		let responseJson = JSON.parse(this.responseText);
-		watermarks.value = responseJson;
-	};
-	const url = apiServer + "/api/watermark/list";
-	xhttp.open("GET", url, true);
-	xhttp.send();
-}
-
-/**
- * pulls the default watermark id from the api server
- */
-async function getDefaultWm() {
-	const xhttp = new XMLHttpRequest();
-	xhttp.onreadystatechange = function () {
-		if (this.readyState != 4 || this.status != 200) {
-			return;
-		}
-		defaultId.value = this.responseText;
-	};
-	const url = apiServer + "/api/watermark/get_default";
-	xhttp.open("GET", url, true);
-	xhttp.send();
-}
-
-/**
  * called when a file has been selected
  * @param e file input event
  */
@@ -149,7 +116,7 @@ async function uploadFile(file:File) {
 }
 
 /**
- * called when the upload button is clicked, starts upload process
+ * starts upload process
  */
 function upload_click() {
 	if (!fileInput.value) {
@@ -159,7 +126,7 @@ function upload_click() {
 }
 
 /**
- * called when a watermark's replace button is clicked, starts upload process
+ * starts upload process with the replace flag
  * @param id wm id
  */
 function wmReplace_click(id:string) {
@@ -192,12 +159,13 @@ async function wmDelete_click(id:string) {
 }
 
 /**
- * called when a watermark is clicked, sets the default
+ * sets/unsets the default watermark
  * @param id wm id
  */
 async function wm_click(id:string) {
 	const body = new FormData();
-	if (id !== defaultId.value) {
+	const unset = id === defaultId.value;
+	if (!unset) {
 		body.append("id", id);
 	}
 
@@ -206,8 +174,41 @@ async function wm_click(id:string) {
 		body
 	});
 	if (res.ok) {
-		defaultId.value = id;
+		defaultId.value = unset ? "" : id;
 	}
+}
+
+/**
+ * requests a list of watermarks from the api server
+ */
+async function getWatermarks() {
+	const xhttp = new XMLHttpRequest();
+	xhttp.onreadystatechange = function () {
+		if (this.readyState != 4 || this.status != 200) {
+			return;
+		}
+		let responseJson = JSON.parse(this.responseText);
+		watermarks.value = responseJson;
+	};
+	const url = apiServer + "/api/watermark/list";
+	xhttp.open("GET", url, true);
+	xhttp.send();
+}
+
+/**
+ * pulls the default watermark id from the api server
+ */
+async function getDefaultWm() {
+	const xhttp = new XMLHttpRequest();
+	xhttp.onreadystatechange = function () {
+		if (this.readyState != 4 || this.status != 200) {
+			return;
+		}
+		defaultId.value = this.responseText;
+	};
+	const url = apiServer + "/api/watermark/get_default";
+	xhttp.open("GET", url, true);
+	xhttp.send();
 }
 
 onMounted(() => {
@@ -243,8 +244,7 @@ onMounted(() => {
 					watermark: true,
 					checked: defaultId == wm.id
 				}"
-				@click="wm_click(wm.id)"
-			>
+				@click="wm_click(wm.id)">
 				<div class="actions">
 					<Button icon primary @click.stop="wmReplace_click(wm.id)" title="Replace">
 						<i class="ico arr_swap"></i>
@@ -286,8 +286,7 @@ onMounted(() => {
 
 .wm_manager .upload_button,
 .wm_manager .watermark {
-	background-color: hsl(252deg 16% 97%);
-	border: 1px solid hsl(252deg 16% 82%);
+	border: 1px solid hsl(240 12% 76%);
 	border-radius: 4px;
 	transition: 0.2s var(--button-anim);
 	user-select: none;
@@ -315,7 +314,8 @@ onMounted(() => {
 	height: 100%;
 }
 .wm_manager .watermark .actions {
-	display: none;
+	transition: opacity 0.2s var(--button-anim);
+	opacity: 0;
 	position: relative;
 	top: 4px;
 	height: 0;
@@ -326,27 +326,28 @@ onMounted(() => {
 
 .wm_manager .upload_button:hover,
 .wm_manager .watermark:hover {
-	background-color: hsl(338deg 55% 85%);
-	border-color: hsl(338deg 55% 77%);
+	background: hsl(210 50% 84%);
+	border-color: hsl(213 41% 68%);
 	transition: none;
 	cursor: pointer;
 }
 .wm_manager .watermark:hover .actions {
-	display: block;
+	opacity: 1;
 }
 
 .wm_manager .upload_button.checked,
 .wm_manager .watermark.checked {
-	background-color: hsl(338deg 55% 85%);
-	border-color: hsl(344deg 97% 65%);
-	box-shadow: inset 0 0 0 1px hsl(344deg 97% 65%);
+	background: hsl(211 80% 64%);
+	border-color: hsl(213 70% 53%);
+	box-shadow: inset 0 0 0 1px hsl(213 70% 53%);
 }
 .wm_manager .watermark.checked::after {
 	content: "\E207";
     font-family: "GlyphiconsRegular";
-    background: hsl(344deg 97% 65%);
+    background: hsl(213 70% 53%);
 	color: #fff;
     border-radius: 100%;
+	animation: .16s cubic-bezier(0.15, 1.2, 0.5, 1.2) checkanimation;
     float: right;
     position: relative;
     top: -78px;
@@ -356,23 +357,31 @@ onMounted(() => {
 
 html.dark .wm_manager .upload_button,
 html.dark .wm_manager .watermark {
-	background-color: hsl(250deg 10% 19%);
 	border-color: hsl(250deg 11% 26%);
 }
 
 html.dark .wm_manager .upload_button:hover,
 html.dark .wm_manager .watermark:hover {
-	background-color: hsl(330 26% 26% / 1);
-	border-color: hsl(330 26% 41% / 1);
+	background: hsl(220 16% 25%);
+	border-color: hsl(216 16% 43%);
 }
 
 html.dark .wm_manager .watermark.checked {
-	background: hsl(342 47% 40% / 0.45);
-	border-color: hsl(342deg 55% 48%);
-	box-shadow: inset 0 0 0 1px hsl(342deg 55% 48%);
+	background: hsl(215 53% 37%);
+	border-color: hsl(213 49% 56%);
+	box-shadow: inset 0 0 0 1px hsl(213 49% 56%);
 }
 html.dark .wm_manager .watermark.checked::after {
-    background: hsl(342deg 55% 48%);
+    background: hsl(213 49% 56%);
+}
+
+@keyframes checkanimation {
+	0% {
+		transform: scale(0.25);
+	}
+	100% {
+		transform: none;
+	}
 }
 
 </style>
