@@ -30,13 +30,13 @@ function scaleRange_input(e:Event) {
 </script>
 
 <template>
-	<div
+	<!-- <div
 		v-if="props.newFolder"
 		class="nav_btn"
 		v-tooltip="'New folder'"
 		@click="emit('newFolderClick')">
 		<i class="ico newfolder"></i>
-	</div>
+	</div> -->
 	<template v-if="(typeof scaleInject) !== 'undefined'">
 		<input type="range" min="42" max="70" :value="scaleInject.scale.value" @input="scaleRange_input"/>
 	</template>

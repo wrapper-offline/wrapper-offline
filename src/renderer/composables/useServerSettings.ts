@@ -23,7 +23,7 @@ class ServerSettings {
 	}
 
 	private async loadSettings(): Promise<void> {
-		return new Promise(async (resolve, reject) => {
+		return new Promise(async (resolve, _reject) => {
 			if (this.isLoading) {
 				let timer = setInterval(() => {
 					if (this.isLoading == false) {

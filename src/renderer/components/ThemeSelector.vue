@@ -1,46 +1,45 @@
-<style src="./theme_sel_popup.css"></style>
-
 <script setup lang="ts">
 import Button from "./controls/Button.vue";
+import BaseModal from "./BaseModal.vue";
 import { onMounted, ref } from "vue";
-import Popup from "./Popup.vue";
-import { Theme, useSortedList } from "../composables/useThemeList";
+import { type Theme, useSortedList } from "../composables/useThemeList";
 
-defineEmits<{
-	themeClicked: [Theme]
+const emit = defineEmits<{
+	close: []
+	themeClick: [string]
 }>();
 
 const props = defineProps<{
-	ccFilter?: boolean,
-	headingFor: string,
+	ccFilter?: boolean
 }>();
 const themeList = ref<Theme[][]>([]);
 
 onMounted(async () => {
 	themeList.value = await useSortedList(props.ccFilter);
 });
+
 </script>
 
 <template>
-	<div class="theme_selector">
-		<Popup class="theme_sel_popup hidden">
-			<template #small-heading>{{ props.headingFor }}</template>
-			<template #large-heading>Select a theme</template>
+	<BaseModal class="theme_container">
+		<template #subheading><slot name=subheading></slot></template>
+		<template #heading>Select a theme</template>
 
-			<div class="row" v-for="column in themeList">
-				<div v-for="theme in column"
-					class="theme"
-					:data-id="theme.id"
-					@click="$emit('themeClicked', theme)">
-					<img class="banner" :src="`/img/themes/banners/${theme.id}.webp`" alt=""/>
-					<img class="icon" :src="`/img/themes/icons/${theme.id}.webp`" alt=""/>
-					{{ theme.name }}
-				</div>
+		<div class="row" v-for="column in themeList">
+			<div v-for="theme in column"
+				class="theme"
+				:data-id="theme.id"
+				@click="$emit('themeClick', theme.id)">
+				<img class="banner" :src="`/img/themes/banners/${theme.id}.webp`" alt=""/>
+				<img class="icon" :src="`/img/themes/icons/${theme.id}.webp`" alt=""/>
+				{{ theme.name }}
 			</div>
-			
-			<template #foot>
-				<Button><RouterLink to="/">Cancel</RouterLink></Button>
-			</template>
-		</Popup>
-	</div>
+		</div>
+		
+		<template #foot>
+			<Button @click="emit('close')">Cancel</Button>
+		</template>
+	</BaseModal>
 </template>
+
+<style src="./theme_sel_popup.css"></style>

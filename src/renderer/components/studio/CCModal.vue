@@ -1,27 +1,14 @@
-<style lang="css">
-.cc_popup_container {
-	background: #0000;
-	backdrop-filter: none;
-}
-.cc_popup_container .popup {
-	max-height: 100%;
-}
-.cc_popup_container .popup .contents {
-	padding: 0 25px;
-}
-</style>
-
 <script setup lang="ts">
 import Button from "../controls/Button.vue";
 import CCObject from "../CCObject.vue";
-import Popup from "../Popup.vue";
+import BaseModal from "../BaseModal.vue";
 import { onMounted, onUnmounted, useTemplateRef } from "vue";
 
 type CCObjectType = InstanceType<typeof CCObject>;
 
 const emit = defineEmits<{
-	charSaved: [string],
-	userClose: [],
+	close: []
+	charSaved: [string]
 }>();
 const { show = true } = defineProps<{
 	show?: boolean
@@ -30,11 +17,11 @@ const { show = true } = defineProps<{
 const ccObject = useTemplateRef<CCObjectType>("cc-object");
 
 /**
- * resets the cc object and emits the `exit` event
+ * resets the cc object and emits the `close` event
  */
 function exit() {
-	ccObject.value.reset();
-	emit("userClose");
+	ccObject?.value?.reset();
+	emit("close");
 }
 
 /**
@@ -48,11 +35,11 @@ function charSaved(id:string) {
 }
 
 /**
- * initializes the cc object on the browser
+ * initializes the cc object on a new char
  * @param themeId cc theme id
  */
-function displayBrowser(themeId:string) {
-	ccObject.value.displayBrowser(themeId);
+function createCharacter(themeId:string, bs:string) {
+	ccObject.value?.createCharacter(themeId, bs);
 }
 
 /**
@@ -61,7 +48,7 @@ function displayBrowser(themeId:string) {
  * @param assetId character id
  */
 function copyCharacter(themeId:string, assetId:string) {
-	ccObject.value.copyCharacter(themeId, assetId);
+	ccObject.value?.copyCharacter(themeId, assetId);
 }
 
 /**
@@ -83,19 +70,32 @@ onUnmounted(() => {
 	document.removeEventListener("keydown", escPress);
 });
 
-defineExpose({ displayBrowser, copyCharacter });
+defineExpose({ createCharacter, copyCharacter });
+
 </script>
 
 <template>
-	<div class="cc_modal">
-		<Popup class="cc_popup_container" :show="show">
-			<template #small-heading>Editing a video</template>
-			<template #large-heading>Create a character</template>
-			<template #head-right>
-				<Button primary @click="exit">Exit</Button>
-			</template>
-	
-			<CCObject ref="cc-object" :strict-theme-upload="true" @char-saved="charSaved"/>
-		</Popup>
-	</div>
+	<BaseModal class="cc_modal_container" :show="show">
+		<template #subheading>Editing a video</template>
+		<template #heading>Create a character</template>
+		<template #head-right>
+			<Button @click="exit">Close</Button>
+		</template>
+
+		<CCObject ref="cc-object" :strict-theme-upload="true" @char-saved="charSaved"/>
+	</BaseModal>
 </template>
+
+<style scoped>
+.cc_modal_container {
+	background: #0000;
+	backdrop-filter: none;
+}
+.cc_modal_container .modal {
+	max-height: 100%;
+}
+.cc_modal_container .modal .contents {
+	padding: 0 25px;
+}
+
+</style>

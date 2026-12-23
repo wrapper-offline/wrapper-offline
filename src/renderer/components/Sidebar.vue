@@ -369,8 +369,8 @@ defineExpose({ width });
 			class="dragger"
 			:style="{ left:width - 3 + 'px' }"
 			@mousedown="draggerDown"></div>
-		<AppInfoModal v-if="displayAppInfo" @user-close="closeAppInfo"/>
-		<SettingsModal v-if="displaySettings" @user-close="closeSettings"/>
+		<AppInfoModal v-if="displayAppInfo" @close="closeAppInfo"/>
+		<SettingsModal v-if="displaySettings" @close="closeSettings"/>
 		<input type="file" ref="char-input" accept=".xml" @input="charInput_input"/>
 		<input type="file" ref="movie-input" accept=".zip" @input="movieInput_input"/>
 	</div>

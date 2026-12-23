@@ -1,32 +1,19 @@
-<style lang="css">
-.preview_popup_container {
-	background: #0000;
-	backdrop-filter: none;
-}
-#player_object {
-	display: block;
-	margin: auto;
-	width: 640px;
-	height: 360px;
-}
-</style>
-
 <script setup lang="ts">
 import {
 	apiServer,
-	Params,
+	type Params,
 	staticPaths,
 	staticServer,
 	swfUrlBase,
 	toAttrString
 } from "../../utils/AppInit";
+import BaseModal from "../BaseModal.vue";
 import Button from "../controls/Button.vue";
 import { onMounted, onUnmounted, ref } from "vue";
-import Popup from "../Popup.vue";
 
 const emit = defineEmits<{
-	saveVideo: [],
-	userClose: [],
+	close: []
+	saveVideo: []
 }>();
 const { show = true } = defineProps<{
 	show?: boolean
@@ -65,7 +52,9 @@ function displayPlayer(movieXml:string, startFrame:number) {
 
 function exitButton_click() {
 	showObject.value = false;
-	emit("userClose");
+	params.movie = "";
+	params.flashvars.startFrame = "0";
+	emit("close");
 }
 
 function saveButton_click() {
@@ -82,7 +71,7 @@ function escPress(e:KeyboardEvent) {
 	if (e.key != "Escape") {
 		return;
 	}
-	emit("userClose");
+	exitButton_click();
 }
 
 onMounted(() => {
@@ -105,19 +94,31 @@ defineExpose({ displayPlayer });
 </script>
 
 <template>
-	<div class="preview_modal">
-		<Popup class="preview_popup_container" :show="show">
-			<template #small-heading>Editing a video</template>
-			<template #large-heading>Video preview</template>
-	
-			<object v-if="showObject" id="player_object" :src="swfUrl" type="application/x-shockwave-flash" width="640" height="360">
-				<param v-for="[name, param] of Object.entries(params)" :name="name" :value="toAttrString(param)"/>
-			</object>
-	
-			<template #foot>
-				<Button @click="exitButton_click">Exit preview</Button>
-				<Button primary @click="saveButton_click">Save</Button>
-			</template>
-		</Popup>
-	</div>
+	<BaseModal class="preview_container" :show="show">
+		<template #subheading>Editing a video</template>
+		<template #heading>Video preview</template>
+
+		<object v-if="showObject" id="player_object" :src="swfUrl" type="application/x-shockwave-flash" width="640" height="360">
+			<param v-for="[name, param] of Object.entries(params)" :name="name" :value="toAttrString(param)"/>
+		</object>
+
+		<template #foot>
+			<Button @click="exitButton_click">Exit preview</Button>
+			<Button primary @click="saveButton_click">Save</Button>
+		</template>
+	</BaseModal>
 </template>
+
+<style scoped>
+.preview_container {
+	background: #0000;
+	backdrop-filter: none;
+}
+#player_object {
+	display: block;
+	margin: auto;
+	width: 640px;
+	height: 360px;
+}
+
+</style>

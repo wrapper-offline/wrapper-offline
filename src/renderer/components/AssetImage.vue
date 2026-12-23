@@ -1,37 +1,3 @@
-<style scoped>
-img {
-	object-fit: contain;
-	width: 100%;
-	height: 100%;
-}
-/* play button for previewable assets */
-.audio_play {
-	transition: 0.2s var(--button-anim);
-	cursor: pointer;
-	position: absolute;
-	width: 160px;
-	height: 170px;
-}
-.audio_play .play_icon {
-	background: #0007;
-	color: #fff;
-	border-radius: 100%;
-	display: none;
-	padding: 8px 13px;
-	margin: 65px auto 0;
-	width: 40px;
-	height: 40px;
-}
-.audio_play:hover {
-	background: #0002;
-	border-radius: 4px;
-	transition: none;
-}
-.audio_play:hover .play_icon {
-	display: block;
-}
-</style>
-
 <script setup lang="ts">
 import { apiServer } from "../utils/AppInit";
 import type { Asset } from "../interfaces/Asset";
@@ -46,6 +12,7 @@ const audio = useTemplateRef<HTMLAudioElement>("audio");
 const playing = ref(props.playable ? false : null);
 
 function containerClicked() {
+	if (!audio.value) return;
 	if (props.playable && props.asset.type == "sound") {
 		playing.value = !playing.value;
 		if (playing.value == true) {
@@ -56,6 +23,7 @@ function containerClicked() {
 		audio.value.currentTime = 0;
 	}
 }
+
 </script>
 
 <template>
@@ -83,3 +51,44 @@ function containerClicked() {
 		</audio>
 	</div>
 </template>
+
+<style scoped>
+img {
+	display: block;
+	object-fit: contain;
+	width: 100%;
+	height: 100%;
+}
+.dl_cell img {
+	border-radius: 6px 6px 0 0;
+	width: calc(4 * var(--scale) - 2px);
+	height: calc(3 * var(--scale) - 2px);
+}
+/* play button for previewable assets */
+.audio_play {
+	transition: 0.2s var(--button-anim);
+	cursor: pointer;
+	position: absolute;
+	width: 160px;
+	height: 170px;
+}
+.audio_play .play_icon {
+	background: #0007;
+	color: #fff;
+	border-radius: 100%;
+	display: none;
+	padding: 8px 13px;
+	margin: 65px auto 0;
+	width: 40px;
+	height: 40px;
+}
+.audio_play:hover {
+	background: #0002;
+	border-radius: 4px;
+	transition: none;
+}
+.audio_play:hover .play_icon {
+	display: block;
+}
+
+</style>

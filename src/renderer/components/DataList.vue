@@ -30,8 +30,8 @@ const emit = defineEmits<{
 	columnResize: [EntryKey<Entry>, number]
 	/** id of the new entry field to sort by */
 	sortChange: [EntryKey<Entry>]
-
 	enterFolder: [string]
+	entryDblClick: [string]
 }>();
 const props = defineProps<{
 	data: ShallowRef<{
@@ -128,8 +128,9 @@ function entry_ctrlClick(id:string) {
 /**
  * clears selection
  */
-function entry_dblClick() {
+function entry_dblClick(id:string) {
 	resetSelection();
+	emit("entryDblClick", id);
 }
 
 /**
@@ -189,12 +190,12 @@ function ctrlADown(e:KeyboardEvent) {
 	const invert = e.shiftKey;
 	if (invert) {
 		const entries = [];
-		for (const elem of listRows.value) {
-			if (!elem) {
+		for (const entry of props.data.value.entries) {
+			if (!entry) {
 				return;
 			}
-			if (!selection.entries.includes(elem.id)) {
-				entries.push(elem.id);
+			if (!selection.entries.includes(entry.id)) {
+				entries.push(entry.id);
 			}
 		}
 		selection.anchor = 0;
@@ -329,6 +330,7 @@ const visibleData = shallowRef<{
 });
 
 function refreshVisibleData() {
+	console.log('should be refreshed')
 	if (!tbody.value || !parent) {
 		return;
 	}
@@ -361,8 +363,10 @@ function refreshVisibleData() {
 
 	topMargin.value = firstVisibleRow * rowHeight.value;
 	bottomMargin.value = (numRows - lastVisibleRow) * rowHeight.value;
-	visibleData.value.folders = props.data.value.folders.slice(folderStart, folderEnd);
-	visibleData.value.entries = props.data.value.entries.slice(entryStart, entryEnd);
+	visibleData.value = {
+		folders: props.data.value.folders.slice(folderStart, folderEnd),
+		entries: props.data.value.entries.slice(entryStart, entryEnd),
+	};
 }
 
 function findScrollableParent(element:HTMLElement): HTMLElement | null {
@@ -485,7 +489,7 @@ defineExpose({ resetSelection });
 					@delete="entry_delete([ entry.id ])"
 					@click="entry_click(entry.id)"
 					@ctrl-click="entry_ctrlClick(entry.id)"
-					@dbl-click="entry_dblClick()"
+					@dbl-click="entry_dblClick(entry.id)"
 					@shift-click="entry_shiftClick(entry.id)"/>
 
 				<!-- sample cell used to get the row height on grid views -->
@@ -547,6 +551,7 @@ thead.list_head {
 	background-color: hsl(252 16% 94%);
 	border-bottom: 1px solid hsl(240 12% 76%);
 	top: 0;
+	height: 40px;
 }
 
 thead.list_head th {
@@ -554,7 +559,8 @@ thead.list_head th {
 }
 
 thead.list_head .static {
-	padding: 4px 6px;
+	padding: 10px 6px;
+	line-height: 15px;
 }
 thead.list_head .static.side_padding {
 	width: 25px;
@@ -617,6 +623,9 @@ thead.list_head .dragger.active {
 }
 .dl_container.grid .data_list thead.list_head {
 	padding: 0 max(0px, calc((100% - (38 * v-bind("scale + 'px'"))) / 2));
+	display: block;
+}
+.dl_container.grid .data_list thead.list_head tr {
 	display: block;
 }
 .dl_container.grid .data_list tbody {

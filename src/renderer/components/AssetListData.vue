@@ -2,79 +2,42 @@
 import type { Asset } from "../interfaces/Asset";
 import AssetListOptions from "./AssetListOptions.vue";
 import AssetImage from "./AssetImage.vue";
-import AssetInfoModal from "./AssetInfoModal.vue";
-import { inject, ref, toValue } from "vue";
-import { type EntryKey } from "../interfaces/DataList";
+import { inject, ref } from "vue";
+import { Flow, type EntryKey } from "../interfaces/DataList";
 import { flattenAssetType } from "../utils/flattenAssetType";
 import locale from "../locale/en_US";
 import CheckboxInput from "./controls/CheckboxInput.vue";
 
 const emit = defineEmits<{
-	entryDelete: [string],
-	entryClick: [],
-	entryCtrlClick: [],
-	entryDblClick: [],
-	entryShiftClick: [],
+	delete: []
+	click: []
+	ctrlClick: []
+	dblClick: []
+	shiftClick: []
 }>();
 const props = defineProps<{
-	checked: boolean,
+	checked: boolean
 	entry: Asset
 }>();
 defineExpose({ id:props.entry.id });
 
 const columns = inject<EntryKey<Asset>[]>("columnKeys", []);
+const { flow } = inject("flow", { flow:ref(Flow.List) });
 const key = ref("assetlist-entry" + props.entry.id);
 const showPreview = ref(false);
 
-/**
- * called when the entry element is clicked, emits event to parent
- */
 function entryElem_click() {
-	emit("entryClick");
+	emit("click");
 }
-
-/**
- * called when the entry element is clicked and ctrl is held down
- * flips selection state and emits event
- */
 function entryElem_ctrlClick() {
-	emit("entryCtrlClick");
+	emit("ctrlClick");
 }
-
-/**
- * called when the `tr` element is double clicked
- * opens asset preview and emits event
- */
 function entryElem_dblClick() {
 	showPreview.value = true;
-	emit("entryDblClick");
+	emit("dblClick");
 }
-
-/**
- * called when the entry element is clicked as shift is held down
- * flips selection state and emits event
- */
 function entryElem_shiftClick() {
-	emit("entryShiftClick");
-}
-
-/**
- * called when the preview modal emits a closeClicked event
- * hides the modal
- */
-function assetPreviewClose_click() {
-	showPreview.value = false;
-}
-
-/**
- * called when the asset info has been updated in the preview modal
- * @param param0 object containing new asset info
- */
-function assetInfoUpdated({ title }:Partial<Asset>) {
-	props.entry.title = title || "";
-	const origKey = toValue(key);
-	key.value = "";
-	key.value = origKey;
+	emit("shiftClick");
 }
 
 /**
@@ -96,7 +59,30 @@ function entryInfo(field:EntryKey<Asset>): string {
 </script>
 
 <template>
+	<div
+		v-if="flow == Flow.Grid"
+		class="dl_cell movie"
+		:class="{ checked }"
+		draggable="true"
+		@dblclick="entryElem_dblClick"
+		@click.ctrl.exact="entryElem_ctrlClick"
+		@click.shift.exact="entryElem_shiftClick"
+		@click.exact="entryElem_click">
+			<div class="img_row">
+				<AssetImage :asset="entry"/>
+				<span class="duration">{{ entryInfo('id') }}</span>
+				<div class="actions hidden">
+					<AssetListOptions :entry="entry"/>
+				</div>
+			</div>
+			<div class="text_row">
+				<span :title="entryInfo('title')">{{ entryInfo('title') }}</span>
+				<span>{{ entryInfo('type') }}</span>
+			</div>
+	</div>
+
 	<tr
+		v-else
 		:key="key"
 		class="dl_row asset"
 		:class="{ checked }"
@@ -120,11 +106,6 @@ function entryInfo(field:EntryKey<Asset>): string {
 		<td class="hidden">
 			<AssetListOptions :entry="entry"/>
 		</td>
-		<AssetInfoModal
-			v-if="showPreview"
-			:asset="entry"
-			@close-clicked="assetPreviewClose_click"
-			@update="assetInfoUpdated"/>
 	</tr>
 </template>
 

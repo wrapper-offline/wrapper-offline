@@ -3,7 +3,7 @@ import { apiServer } from "../utils/AppInit.js";
 import BaseModal from "./BaseModal.vue";
 import Button from "./controls/Button.vue";
 import CheckboxInput from "./controls/CheckboxInput.vue";
-import { computed, ref, watch } from "vue";
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import en_US from "../locale/en_US.js";
 import SelectInput from "./controls/SelectInput.vue";
 import SettingsModalWatermarks from "./SettingsModalWatermarks.vue";
@@ -31,16 +31,13 @@ type VfStatus = {
 };
 
 const emit = defineEmits<{
-	userClose: []
+	close: []
 }>();
 
-const assetThumbColor = useStorage("assetThumbColor", "dynamic");
 const enableMenuBar = useServerSetting("enableMenuBar");
-const fullComponentRotation = useStorage("fullComponentRotation", false);
 const onMovieDblclick = useStorage("onMovieDblclick", "play");
 const onMovieUpload = useStorage("onMovieUpload", "edit");
 const pollyService = useServerSetting("pollyService");
-const previewAssetOnHover = useStorage("previewAssetOnHover", true);
 const saveLogFiles = useServerSetting("saveLogFiles");
 const showWaveforms = useStorage("showWaveforms", true);
 const theme = useStorage("theme", "auto");
@@ -123,10 +120,20 @@ const unwatch = watch(onTTSTab, () => {
 	updateVfStatus();
 	unwatch();
 });
+
+function escPress(e:KeyboardEvent) {
+	if (e.key != "Escape") {
+		return;
+	}
+	emit("close");
+}
+onMounted(() => document.addEventListener("keydown", escPress));
+onUnmounted(() => document.removeEventListener("keydown", escPress));
+
 </script>
 
 <template>
-	<BaseModal class="settings_container" @click-outside="emit('userClose')">
+	<BaseModal class="settings_container" @click-outside="emit('close')">
 		<template #heading>Settings</template>
 
 		<div class="tab_col">
@@ -178,25 +185,6 @@ const unwatch = watch(onTTSTab, () => {
 				</div>
 			</div>
 
-			<h2>Character editor</h2>
-			<div class="settings_block">
-				<div class="setting_row binary" @click="fullComponentRotation = !fullComponentRotation">
-					<div class="title">
-						<h3>Enable continuous rotation</h3>
-						<CheckboxInput v-model="fullComponentRotation"/>
-					</div>
-					<p class="info">This controls whether rotation of components locks out at 180 degrees.</p>
-				</div>
-	
-				<div class="setting_row binary" @click="previewAssetOnHover = !previewAssetOnHover">
-					<div class="title">
-						<h3>Preview assets on hover</h3>
-						<CheckboxInput v-model="previewAssetOnHover"/>
-					</div>
-					<p class="info">This controls whether assets show up on the preview while a thumbnail is hovered.</p>
-				</div>
-			</div>
-
 			<h2>Program</h2>
 			<div class="settings_block">
 				<div class="setting_row binary" @click="enableMenuBar = !enableMenuBar">
@@ -243,25 +231,6 @@ const unwatch = watch(onTTSTab, () => {
 						<CheckboxInput v-model="truncatedThemeList"/>
 					</div>
 					<p class="info">Shows a limited selection of themes.</p>
-				</div>
-			</div>
-
-			<h2>Character editor</h2>
-			<div class="settings_block">
-				<div class="setting_row">
-					<div class="title">
-						<h3>Thumbnail colorization</h3>
-						<SelectInput
-							align="right"
-							:options="{
-								dynamic: 'Dynamic',
-								fixed: 'Fixed',
-								classic: 'Classic'
-							}"
-							v-model="assetThumbColor"
-						/>
-					</div>
-					<p class="info">This controls how asset thumbnails are colored.</p>
 				</div>
 			</div>
 
@@ -339,7 +308,7 @@ const unwatch = watch(onTTSTab, () => {
 		</div>
 
 		<template #foot>
-			<Button @click="$emit('userClose')">Close</Button>
+			<Button @click="$emit('close')">Close</Button>
 		</template>
 	</BaseModal>
 </template>

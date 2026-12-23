@@ -18,6 +18,7 @@ import {
 } from "vue";
 import { useStorage } from "@vueuse/core";
 import NavbarDataListSettings from "../components/NavbarDataListSettings.vue";
+import AssetDataModal from "../components/AssetDataModal.vue";
 
 const listTree = useTemplateRef("list-tree");
 
@@ -33,6 +34,7 @@ const scale = useStorage("assetListScale", 60);
 const sort = useStorage<[EntryKey<Asset>, boolean]>("assetListSort", ["title", true]);
 
 const isLoading = ref(true);
+const proppedAsset = ref<Asset | null>(null);
 const data = shallowRef<{
 	folders: [],
 	entries: Asset[]
@@ -103,6 +105,33 @@ function changeSort(key:EntryKey<Asset>) {
 	triggerRef(data);
 }
 
+function entry_dblClick(id:string) {
+	const asset = data.value.entries.find(e => e.id == id);
+	if (asset)
+		proppedAsset.value = asset;
+}
+
+
+function assetDataModal_close() {
+	proppedAsset.value = null;
+}
+
+/**
+ * called when the asset info has been updated in the preview modal
+ * @param param0 object containing new asset info
+ */
+function assetDataModal_update(newInfo:Partial<Asset>) {
+	if (proppedAsset.value === null) return;
+	const assetId = proppedAsset.value.id;
+	const assetIdx = data.value.entries.findIndex(e => e.id == assetId);
+	if (assetIdx == -1) return;
+	data.value.entries[assetIdx] = {
+		...data.value.entries[assetIdx],
+		...newInfo as Asset
+	};
+	triggerRef(data);
+}
+
 /**
  * initializes the list by loading assets
  */
@@ -160,7 +189,13 @@ onMounted(async () => {
 				:data-component="AssetListData"
 				:options-component="AssetListOptions"
 				@column-resize="resizeColumn"
+				@entry-dbl-click="entry_dblClick"
 				@sort-change="changeSort"/>
+			<AssetDataModal
+				v-if="proppedAsset"
+				:asset="proppedAsset"
+				@close="assetDataModal_close"
+				@update="assetDataModal_update"/>
 		</div>
 	</div>
 </template>

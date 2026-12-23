@@ -1,66 +1,16 @@
-<style>
-.popup_container.asset_preview .contents {
-	min-width: 400px;
-	max-width: 450px;
-}
-.asset_info {
-	display: flex;
-}
-/* asset preview */
-.asset_info .asset_info_left {
-	flex-shrink: 0;
-	margin-right: 8px;
-	width: 160px;
-	height: 170px;
-}
-.asset_info .asset_info_left .image_container {
-	user-select: none;
-	display: block;
-	width: 160px;
-	height: 170px;
-}
-/* information column */
-.asset_info .asset_info_right h3 {
-	margin: 0 0 4px 3px;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-	width: 250px;
-}
-.asset_info .asset_info_right table {
-	margin: 0 0 4px;
-}
-.asset_info .asset_info_right table tr>td {
-	padding: 1px 6px;
-}
-.asset_info .asset_info_right table tr>td:nth-child(1) {
-	font-weight: bold;
-	text-align: right;
-	padding-right: 4px;
-	min-width: 60px;
-}
-.asset_info .asset_info_right table tr>td:nth-child(2) {
-	padding-left: 4px;
-}
-.asset_info .asset_info_right table tr>td:hover {
-	background: #e3e2e9;
-	cursor: default;
-}
-</style>
-
 <script setup lang="ts">
 import { apiServer } from "../utils/AppInit";
 import type { Asset } from "../interfaces/Asset";
 import AssetImage from "./AssetImage.vue";
+import BaseModal from "./BaseModal.vue";
 import Button from "./controls/Button.vue";
 import { flattenAssetType } from "../utils/flattenAssetType";
 import { formatDur } from "../utils/formatDur";
 import locale from "../locale/en_US";
-import Popup from "./Popup.vue";
-import { ref, useTemplateRef } from "vue";
+import { onMounted, onUnmounted, ref, useTemplateRef } from "vue";
 
 const emit = defineEmits<{
-	closeClicked: [],
+	close: []
 	update: [Partial<Asset>]
 }>();
 
@@ -77,19 +27,15 @@ const titleBox = useTemplateRef<HTMLHeadingElement>("title_box");
  * type: prop, subtype: video -> Video
  */
 function flattenedTypeName() {
-	const flatType = flattenAssetType(
-		props.asset.type,
-		props.asset.subtype,
-		props.asset.ptype
-	);
-	return locale.asset.flat_type_map[flatType];
+	const flatType = flattenAssetType(props.asset);
+	return (locale.asset.flat_type_map as any)[flatType];
 }
 
 function confirmCancel(response:boolean) {
 	isConfirmCancel.value = false;
 	if (response) {
 		isEditing.value = false;
-		popupKey.value = null;
+		popupKey.value = "";
 		popupKey.value = "asssetinfo" + props.asset.id;
 	}
 }
@@ -100,14 +46,16 @@ function confirmCancel(response:boolean) {
  */
 function editFinished() {
 	isEditing.value = false;
+	if (!titleBox.value) return;
 	const title = titleBox.value.innerText.trim();
 	updateAssetInfo({ title: title });
 }
 
 function updateAssetInfo(newInfo:Partial<Asset>) {
+	emit("update", newInfo);
 	const xhttp = new XMLHttpRequest();
 	xhttp.onreadystatechange = () => {
-		emit("update", newInfo);
+		
 	};
 	xhttp.open("POST", apiServer + "/api_v2/asset/update/");
 	xhttp.setRequestHeader("Content-Type", "application/json");
@@ -118,18 +66,27 @@ function updateAssetInfo(newInfo:Partial<Asset>) {
 		}
 	}));
 }
+
+function escPress(e:KeyboardEvent) {
+	if (e.key != "Escape") {
+		return;
+	}
+	emit("close");
+}
+onMounted(() => document.addEventListener("keydown", escPress));
+onUnmounted(() => document.removeEventListener("keydown", escPress));
+
 </script>
 
 <template>
-	<Popup :key="popupKey" class="asset_preview">
-		<template #small-heading>Your Library</template>
-		<template #large-heading>Asset information</template>
+	<BaseModal :key="popupKey" class="asset_data_container" @click-outside="emit('close')">
+		<template #heading>Asset properties</template>
 
-		<div v-show="!isConfirmCancel" class="asset_info">
-			<div class="asset_info_left">
+		<div v-show="!isConfirmCancel" class="asset_data">
+			<div class="asset_data_left">
 				<AssetImage class="image_container" :asset="asset" playable/>
 			</div>
-			<div class="asset_info_right">
+			<div class="asset_data_right">
 				<h3
 					:title="asset.title.length > 25 ? asset.title : ''"
 					:contenteditable="isEditing"
@@ -150,7 +107,7 @@ function updateAssetInfo(newInfo:Partial<Asset>) {
 							<td>Duration:</td>
 							<td>{{ formatDur(asset.duration) }}</td>
 						</tr>
-						<template v-if="asset.subtype == 'video'">
+						<template v-if="asset.type == 'prop' && asset.subtype == 'video'">
 							<tr>
 								<td>Width:</td>
 								<td>{{ asset.width }}px</td>
@@ -164,6 +121,7 @@ function updateAssetInfo(newInfo:Partial<Asset>) {
 				</table>
 			</div>
 		</div>
+
 		<div v-show="isConfirmCancel" class="confirm_cancel">
 			<h3>Cancel edit</h3>
 			<p>Are you sure you would like to cancel your pending changes?<br/>
@@ -181,8 +139,62 @@ function updateAssetInfo(newInfo:Partial<Asset>) {
 			</template>
 			<template v-else>
 				<Button @click="isEditing = true">Edit</Button>
-				<Button primary @click="$emit('closeClicked')">Close</Button>
+				<Button @click="emit('close')">Close</Button>
 			</template>
 		</template>
-	</Popup>
+	</BaseModal>
 </template>
+
+<style scoped>
+.asset_data_container .contents {
+	min-width: 400px;
+	max-width: 450px;
+}
+
+.asset_data {
+	display: flex;
+}
+
+/* asset preview */
+.asset_data .asset_data_left {
+	flex-shrink: 0;
+	margin-right: 8px;
+	width: 160px;
+	height: 170px;
+}
+.asset_data .asset_data_left .image_container {
+	user-select: none;
+	display: block;
+	width: 160px;
+	height: 170px;
+}
+
+/* information column */
+.asset_data .asset_data_right h3 {
+	margin: 0 0 4px 3px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	width: 250px;
+}
+.asset_data .asset_data_right table {
+	margin: 0 0 4px;
+}
+.asset_data .asset_data_right table tr>td {
+	padding: 1px 6px;
+}
+.asset_data .asset_data_right table tr>td:nth-child(1) {
+	font-weight: bold;
+	text-align: right;
+	padding-right: 4px;
+	min-width: 60px;
+}
+.asset_data .asset_data_right table tr>td:nth-child(2) {
+	padding-left: 4px;
+}
+.asset_data .asset_data_right table tr>td:hover {
+	background: #e3e2e9;
+	cursor: default;
+}
+
+</style>

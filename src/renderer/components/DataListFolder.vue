@@ -3,7 +3,14 @@ import CheckboxInput from "./controls/CheckboxInput.vue";
 import { Flow } from "../interfaces/DataList";
 import { inject, ref } from "vue";
 import FolderIconFilled from "./icons/FolderIconFilled.vue";
-import type { FrontendFolder } from "../../shared/responseTypes.ts";
+
+export interface FrontendFolder {
+	id: string,
+	title: string,
+	color: number,
+	size: number,
+	folder?: string
+};
 
 const emit = defineEmits<{
 	delete: [],
@@ -21,40 +28,18 @@ defineExpose({ id:props.entry.id });
 const columns = inject<string[]>("columnKeys", []);
 const { flow } = inject("flow", { flow:ref(Flow.List) });
 
-/**
- * called when the entry element is clicked, emits event to parent
- */
 function entryElem_click() {
 	emit("click");
 }
-
-/**
- * called when the entry element is clicked and ctrl is held down
- * flips selection state and emits event
- */
 function entryElem_ctrlClick() {
 	emit("ctrlClick");
 }
-
-/**
- * called when the entry element is clicked
- * does user action and emits event
- */
 function entryElem_dblClick() {
 	emit("dblClick");
 }
-
-/**
- * called when the entry element is clicked as shift is held down
- * flips selection state and emits event
- */
 function entryElem_shiftClick() {
 	emit("shiftClick");
 }
-
-/**
- * called when the entry has been deleted
- */
 function deleteBtn_click() {
 	emit("delete");
 }
@@ -134,7 +119,8 @@ function entryInfo(key:string) {
 
 .dl_cell.folder svg {
 	padding: 10px;
-	width: 100%;
+	width: calc(4 * var(--scale) - 2px);
+	height: calc(3 * var(--scale) - 2px);
 }
 
 </style>

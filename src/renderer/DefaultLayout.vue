@@ -48,7 +48,8 @@ function refreshTheme(newValue:string, oldValue?:string) {
 	}
 	if (oldValue == "auto") {
 		isSystemDark = null;
-		systemThemeWatcher = null;
+		if (systemThemeWatcher)
+			systemThemeWatcher(), systemThemeWatcher = null;
 	}
 }
 

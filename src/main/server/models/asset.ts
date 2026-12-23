@@ -111,7 +111,6 @@ export default class AssetModel {
 		}
 
 		const files = Database.select("assets", filters);
-		console.log(filters)
 		if (returnXml) {
 			return `${
 				XML_HEADER
