@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { apiServer } from "../utils/AppInit";
-import type { Asset } from "../interfaces/Asset";
+import { apiServer } from "../utils/AppInit.ts";
+import type { Asset } from "../interfaces/Asset.ts";
 import AssetListOptions from "../components/AssetListOptions.vue";
 import AssetListData from "../components/AssetListData.vue";
-import { type Columns, Flow, type EntryKey } from "../interfaces/DataList";
-import { flattenAssetType } from "../utils/flattenAssetType";
+import { type Columns, Flow, type EntryKey } from "../interfaces/DataList.ts";
+import { flattenAssetType } from "../utils/flattenAssetType.ts";
 import DataList from "../components/DataList.vue";
 import Navbar from "../components/Navbar.vue";
 import {
@@ -189,8 +189,8 @@ onMounted(async () => {
 				:data-component="AssetListData"
 				:options-component="AssetListOptions"
 				@column-resize="resizeColumn"
-				@entry-dbl-click="entry_dblClick"
-				@sort-change="changeSort"/>
+				@sort-change="changeSort"
+				@entry-dbl-click="entry_dblClick"/>
 			<AssetDataModal
 				v-if="proppedAsset"
 				:asset="proppedAsset"

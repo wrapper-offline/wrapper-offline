@@ -330,7 +330,6 @@ const visibleData = shallowRef<{
 });
 
 function refreshVisibleData() {
-	console.log('should be refreshed')
 	if (!tbody.value || !parent) {
 		return;
 	}

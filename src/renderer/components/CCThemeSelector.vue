@@ -150,9 +150,9 @@ onMounted(async () => {
 	</div>
 </template>
 
-<style src="./theme_sel_popup.css"></style>
+<style>
+@import "../css/theme_sel_popup.css";
 
-<style lang="css">
 :root {
 	--height-anim: cubic-bezier(0.02, 0.71, 0.31, 0.99);
 	--page-anim: cubic-bezier(0.1, 0.8, 0.4, 0.97);

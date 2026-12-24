@@ -7,20 +7,17 @@ import Button from "./controls/Button.vue";
 import { flattenAssetType } from "../utils/flattenAssetType";
 import { formatDur } from "../utils/formatDur";
 import locale from "../locale/en_US";
-import { onMounted, onUnmounted, ref, useTemplateRef } from "vue";
+import { onMounted, onUnmounted, ref } from "vue";
+import TextInput from "./controls/TextInput.vue";
 
 const emit = defineEmits<{
 	close: []
 	update: [Partial<Asset>]
 }>();
-
-let popupKey = ref("ok");
 const props = defineProps<{
 	asset: Asset
 }>();
-const isConfirmCancel = ref(false);
-const isEditing = ref(false);
-const titleBox = useTemplateRef<HTMLHeadingElement>("title_box");
+const titleModel = ref(props.asset.title);
 
 /**
  * flattens the props type and returns its name
@@ -31,40 +28,35 @@ function flattenedTypeName() {
 	return (locale.asset.flat_type_map as any)[flatType];
 }
 
-function confirmCancel(response:boolean) {
-	isConfirmCancel.value = false;
-	if (response) {
-		isEditing.value = false;
-		popupKey.value = "";
-		popupKey.value = "asssetinfo" + props.asset.id;
-	}
-}
-
 /**
- * called when the finish editing button is clicked
+ * closes the popup and saves any changes if they occured
  * @param save should the edits be saved
  */
-function editFinished() {
-	isEditing.value = false;
-	if (!titleBox.value) return;
-	const title = titleBox.value.innerText.trim();
-	updateAssetInfo({ title: title });
+function ok_click() {
+	const newTitle = titleModel.value.trim();
+	if (newTitle != props.asset.title)
+		updateAssetInfo({ title: newTitle });
+	emit("close");
 }
 
-function updateAssetInfo(newInfo:Partial<Asset>) {
+async function updateAssetInfo(newInfo:Partial<Asset>) {
 	emit("update", newInfo);
-	const xhttp = new XMLHttpRequest();
-	xhttp.onreadystatechange = () => {
-		
-	};
-	xhttp.open("POST", apiServer + "/api_v2/asset/update/");
-	xhttp.setRequestHeader("Content-Type", "application/json");
-	xhttp.send(JSON.stringify({
-		data: {
-			id: props.asset.id,
-			title: newInfo.title,
-		}
-	}));
+	const res = await fetch(apiServer + "/api_v2/asset/update/", {
+		method: "POST",
+		headers: {
+			"Content-Type": "application/json",
+		},
+		body: JSON.stringify({
+			data: {
+				id: props.asset.id,
+				title: newInfo.title,
+			}
+		})
+	});
+	if (!res.ok) {
+		console.error("error occured");
+		return;
+	}
 }
 
 function escPress(e:KeyboardEvent) {
@@ -79,20 +71,15 @@ onUnmounted(() => document.removeEventListener("keydown", escPress));
 </script>
 
 <template>
-	<BaseModal :key="popupKey" class="asset_data_container" @click-outside="emit('close')">
+	<BaseModal class="asset_data_container" @click-outside="emit('close')">
 		<template #heading>Asset properties</template>
 
-		<div v-show="!isConfirmCancel" class="asset_data">
+		<div class="asset_data">
 			<div class="asset_data_left">
 				<AssetImage class="image_container" :asset="asset" playable/>
 			</div>
 			<div class="asset_data_right">
-				<h3
-					:title="asset.title.length > 25 ? asset.title : ''"
-					:contenteditable="isEditing"
-					ref="title_box">
-					{{ asset.title }}
-				</h3>
+				<TextInput v-model="titleModel"/>
 				<table>
 					<tbody>
 						<tr>
@@ -122,25 +109,9 @@ onUnmounted(() => document.removeEventListener("keydown", escPress));
 			</div>
 		</div>
 
-		<div v-show="isConfirmCancel" class="confirm_cancel">
-			<h3>Cancel edit</h3>
-			<p>Are you sure you would like to cancel your pending changes?<br/>
-				They will not be saved!</p>
-		</div>
-
 		<template #foot>
-			<template v-if="isConfirmCancel">
-				<Button @click="confirmCancel(true)">Yes</Button>
-				<Button primary @click="confirmCancel(false)">No</Button>
-			</template>
-			<template v-else-if="isEditing">
-				<Button @click="isConfirmCancel = true">Cancel</Button>
-				<Button primary @click="editFinished">Save changes</Button>
-			</template>
-			<template v-else>
-				<Button @click="isEditing = true">Edit</Button>
-				<Button @click="emit('close')">Close</Button>
-			</template>
+			<Button primary @click="ok_click">OK</Button>
+			<Button @click="emit('close')">Close</Button>
 		</template>
 	</BaseModal>
 </template>

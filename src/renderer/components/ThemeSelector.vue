@@ -42,4 +42,7 @@ onMounted(async () => {
 	</BaseModal>
 </template>
 
-<style src="./theme_sel_popup.css"></style>
+<style>
+@import "../css/theme_sel_popup.css";
+
+</style>

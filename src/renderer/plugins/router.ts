@@ -1,14 +1,14 @@
 import { createMemoryHistory, createRouter } from "vue-router";
 import type { RouteRecordRaw } from "vue-router";
 
+const AssetList = () => import("../routes/AssetList.vue");
 const CCView = () => import("../routes/CCView.vue");
+const CharList = () => import("../routes/CharList.vue");
 const DefaultLayout = () => import("../DefaultLayout.vue");
 const Error404View = () => import("../routes/Error404View.vue");
+const MovieList = () => import("../routes/MovieList.vue");
 const PlayerView = () => import("../routes/PlayerView.vue");
 const StudioView = () => import("../routes/StudioView.vue");
-const UserCharacters = () => import("../routes/UserCharacters.vue");
-const UserMovies = () => import("../routes/UserMovies.vue");
-const UserStudioAssets = () => import("../routes/UserStudioAssets.vue");
 
 const routes:RouteRecordRaw[] = [
 	{
@@ -24,7 +24,7 @@ const routes:RouteRecordRaw[] = [
 			{
 				name: "asset_list",
 				path: "",
-				component:UserStudioAssets
+				component:AssetList
 			},
 		],
 		meta: {
@@ -38,7 +38,7 @@ const routes:RouteRecordRaw[] = [
 			{
 				name: "char_list",
 				path: "",
-				component: UserCharacters
+				component: CharList
 			},
 		],
 		meta: {
@@ -59,7 +59,7 @@ const routes:RouteRecordRaw[] = [
 			{ 
 				name: "movie_list",
 				path: "",
-				component: UserMovies,
+				component: MovieList,
 			},
 		],
 		meta: {

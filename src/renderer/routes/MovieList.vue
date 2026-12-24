@@ -8,8 +8,7 @@ import {
 	shallowRef,
 	triggerRef,
 	useTemplateRef,
-	watch,
-	watchEffect
+	watch
 } from "vue";
 import DataList from "../components/DataList.vue";
 import type { Movie } from "../interfaces/Movie";
