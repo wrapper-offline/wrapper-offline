@@ -8,24 +8,14 @@ const emit = defineEmits<{
 	close: []
 }>();
 
-/**
- * called on keypress, checks for escape
- * emits close event
- * @param e keyboard event
- */
 function escPress(e:KeyboardEvent) {
 	if (e.key != "Escape") {
 		return;
 	}
 	emit("close");
 }
-
-onMounted(() => {
-	document.addEventListener("keydown", escPress);
-});
-onUnmounted(() => {
-	document.removeEventListener("keydown", escPress);
-});
+onMounted(() => document.addEventListener("keydown", escPress));
+onUnmounted(() => document.removeEventListener("keydown", escPress));
 
 </script>
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import DropdownItem from "./DropdownItem.vue";
+import DropdownItem from "./CtxMenuItem.vue";
 import DropdownMenu from "./DropdownMenu.vue";
 
 const { align, options } = defineProps<{
@@ -18,6 +18,7 @@ function option_click(value:any) {
 }
 
 const selectedText = computed(() => options[model.value] ?? model.value);
+
 </script>
 
 <template>
@@ -58,7 +59,8 @@ const selectedText = computed(() => options[model.value] ?? model.value);
 }
 
 html.dark .select_button {
-	background: hsl(250deg 11% 20%);
-	border-color: hsl(250deg 11% 24%);
+	background: hsl(250deg 10% 20%);
+	border-color: hsl(250deg 10% 24%);
 }
+
 </style>

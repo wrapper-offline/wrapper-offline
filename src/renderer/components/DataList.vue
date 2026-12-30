@@ -32,6 +32,8 @@ const emit = defineEmits<{
 	sortChange: [EntryKey<Entry>]
 	enterFolder: [string]
 	entryDblClick: [string]
+	/** event, entry id */
+	entryContextmenu: [PointerEvent, string]
 }>();
 const props = defineProps<{
 	data: ShallowRef<{
@@ -175,6 +177,10 @@ function entry_shiftClick(id:string) {
 		if (typeof id == "undefined" || id == anchoredId) continue;
 		selection.entries.push(id);
 	}
+}
+
+function entry_contextmenu(e:PointerEvent, id:string) {
+	emit("entryContextmenu", e, id);
 }
 
 /**
@@ -468,7 +474,6 @@ defineExpose({ resetSelection });
 
 			<tbody ref="dl-tbody">
 				<div class="spacer" :style="{
-					gridColumn: '1 / span ' + numColumns,
 					height: topMargin + 'px'
 				}"></div>
 
@@ -489,7 +494,8 @@ defineExpose({ resetSelection });
 					@click="entry_click(entry.id)"
 					@ctrl-click="entry_ctrlClick(entry.id)"
 					@dbl-click="entry_dblClick(entry.id)"
-					@shift-click="entry_shiftClick(entry.id)"/>
+					@shift-click="entry_shiftClick(entry.id)"
+					@contextmenu="entry_contextmenu($event, entry.id)"/>
 
 				<!-- sample cell used to get the row height on grid views -->
 				<DataListFolder
@@ -508,7 +514,6 @@ defineExpose({ resetSelection });
 					}"/>
 
 				<div class="spacer" :style="{
-					gridColumn: '1 / span ' + numColumns,
 					height: bottomMargin + 'px'
 				}"></div>
 			</tbody>
@@ -636,6 +641,9 @@ thead.list_head .dragger.active {
 	padding: 20px 25px 0;
 	/* only allow 8 columns on the smallest possible size */
 	max-width: calc(38 * v-bind("scale + 'px'"));
+}
+.dl_container.grid .data_list tbody .spacer {
+	grid-column: 1 / -1;
 }
 
 .dl_container.load_state tbody {

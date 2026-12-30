@@ -40,9 +40,8 @@ group.route("POST", "/api_v2/asset/delete/", (req, res) => {
 		}
 		res.json({ status:"ok" });
 	} catch (e) {
-		if (e == "404") {
+		if (e instanceof RangeError)
 			return res.status(404).json({ status:"error" });
-		}
 		console.error(req.parsedUrl.pathname, "failed. Error:", e);
 		res.status(500).json({ status:"error" });
 	}

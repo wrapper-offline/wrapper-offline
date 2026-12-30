@@ -23,7 +23,6 @@ list view
 }
 .dl_row td.title img {
 	background: hsl(257 14% 90%);
-	border-radius: 2px;
 	-webkit-user-drag: none;
 	display: block;
 	margin-right: 7px;

@@ -75,7 +75,7 @@ import CharListRow from "../components/list/rows/CharListRow.vue";
 import { DataListRow2, EntryKey, ListFieldColumn, SelectedListSort } from "../interfaces/DataList";
 import { useNavbar } from "../composables/useNavbar";
 import Dropdown from "../components/controls/DropdownMenu.vue";
-import DropdownItem from "../components/controls/DropdownItem.vue";
+import DropdownItem from "../components/controls/CtxMenuItem.vue";
 import { Theme, useThemeList } from "../composables/useThemeList";
 import CharRenderer from "../components/CharRenderer.vue";
 import FilterBar from "../components/list/FilterBar.vue";

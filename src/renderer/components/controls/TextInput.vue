@@ -33,8 +33,8 @@ const model = defineModel();
 }
 
 html.dark .text_input {
-	background: hsl(250deg 11% 20%);
-	border-color: hsl(250deg 11% 24%);
+	background: hsl(250deg 10% 20%);
+	border-color: hsl(250deg 10% 24%);
 }
 
 </style>

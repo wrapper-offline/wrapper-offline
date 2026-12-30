@@ -5,11 +5,10 @@ const props = defineProps<{
 	openWithHover?: boolean,
 	align?: "left" | "right",
 }>();
-
 const toggle = useTemplateRef("toggle");
 const showDropdown = ref(false);
 
-function show(e:MouseEvent) {
+function show() {
 	showDropdown.value = false;
 	setTimeout(() => {
 		window.addEventListener("click", hide);
@@ -21,15 +20,14 @@ function show(e:MouseEvent) {
 function hide(e:MouseEvent) {
 	window.removeEventListener("click", hide);
 	document.removeEventListener("mouseleave", hide);
-	if (e.target == toggle.value) {
-		return;
-	}
+	if (e.target == toggle.value) return;
 	showDropdown.value = false;
 }
 
 onMounted(() => {
 	toggle.value?.addEventListener(props.openWithHover ? "mouseover" : "click", show);
 });
+
 </script>
 
 <template>
@@ -45,7 +43,7 @@ onMounted(() => {
 	</div>
 </template>
 
-<style lang="css">
+<style scoped>
 .dropdown {
 	position: relative;
 }
@@ -53,9 +51,9 @@ onMounted(() => {
 	cursor: pointer;
 }
 .dropdown .dropdown_content {
-	background: #fcfcfd;
-	border: 1px solid #a09f9f;
-	box-shadow: 0 2px 6px #0006;
+	background: #fff;
+	border: 1px solid hsl(240 12% 76%);
+	box-shadow: 0 2px 6px #0004;
 	border-radius: 4px;
 	z-index: 10;
 	position: absolute;
@@ -72,4 +70,10 @@ onMounted(() => {
 .dropdown-enter-active {
 	transition: opacity 300ms linear;
 }
+
+html.dark .dropdown_content {
+	background: hsl(250deg 10% 20% / .95);
+	border-color: hsl(250deg 11% 30%);
+}
+
 </style>

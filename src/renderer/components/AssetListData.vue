@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { Asset } from "../interfaces/Asset";
-import AssetListOptions from "./AssetListOptions.vue";
 import AssetImage from "./AssetImage.vue";
 import { inject, ref } from "vue";
 import { Flow, type EntryKey } from "../interfaces/DataList";
@@ -71,9 +70,6 @@ function entryInfo(field:EntryKey<Asset>): string {
 			<div class="img_row">
 				<AssetImage :asset="entry"/>
 				<span class="duration">{{ entryInfo('id') }}</span>
-				<div class="actions hidden">
-					<AssetListOptions :entry="entry"/>
-				</div>
 			</div>
 			<div class="text_row">
 				<span :title="entryInfo('title')">{{ entryInfo('title') }}</span>
@@ -103,9 +99,7 @@ function entryInfo(field:EntryKey<Asset>): string {
 			</template>
 			<span>{{ entryInfo(columnId) }}</span>
 		</td>
-		<td class="hidden">
-			<AssetListOptions :entry="entry"/>
-		</td>
+		<td></td>
 	</tr>
 </template>
 

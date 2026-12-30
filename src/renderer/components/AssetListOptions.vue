@@ -1,12 +1,19 @@
-<script setup lang="ts" generic="T extends Asset">
-import type { Asset } from "../../../interfaces/Asset";
+<script setup lang="ts">
+import type { Asset } from '../interfaces/Asset';
 
 const props = defineProps<{
-	entry: T | string[]
+	entry: Asset | string
 }>();
+const isSingular = !Array.isArray(props.entry);
+
 </script>
 
 <template>
-	<div class="data_list_options">
+	<div v-if="!isSingular" class="data_list_options">
 	</div>
 </template>
+
+<style scoped>
+@import url(../css/data_list_options.css);
+
+</style>

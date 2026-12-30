@@ -10,7 +10,6 @@ const emit = defineEmits<{
 const props = defineProps<{
 	entry: Movie | string[]
 }>();
-
 const isSingular = !Array.isArray(props.entry);
 
 /**

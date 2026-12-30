@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import { apiServer } from "../utils/AppInit.ts";
 import type { Asset } from "../interfaces/Asset.ts";
+import AssetCtxContent from "../components/AssetCtxContent.vue";
+import AssetDataModal from "../components/AssetDataModal.vue";
 import AssetListOptions from "../components/AssetListOptions.vue";
 import AssetListData from "../components/AssetListData.vue";
 import { type Columns, Flow, type EntryKey } from "../interfaces/DataList.ts";
+import ConfirmModal from "../components/ConfirmModal.vue";
+import ContextMenu from "../components/controls/ContextMenu.vue";
 import { flattenAssetType } from "../utils/flattenAssetType.ts";
 import DataList from "../components/DataList.vue";
 import Navbar from "../components/Navbar.vue";
@@ -18,7 +22,6 @@ import {
 } from "vue";
 import { useStorage } from "@vueuse/core";
 import NavbarDataListSettings from "../components/NavbarDataListSettings.vue";
-import AssetDataModal from "../components/AssetDataModal.vue";
 
 const listTree = useTemplateRef("list-tree");
 
@@ -35,6 +38,19 @@ const sort = useStorage<[EntryKey<Asset>, boolean]>("assetListSort", ["title", t
 
 const isLoading = ref(true);
 const proppedAsset = ref<Asset | null>(null);
+const deleteAsset = ref<Asset | null>(null);
+const contextMenu = ref<{
+	visible: boolean
+	asset: Asset | null
+	pos: { x:number, y:number }
+}>({
+	visible: false,
+	asset: null,
+	pos: {
+		x: 0,
+		y: 0
+	}
+});
 const data = shallowRef<{
 	folders: [],
 	entries: Asset[]
@@ -105,12 +121,63 @@ function changeSort(key:EntryKey<Asset>) {
 	triggerRef(data);
 }
 
+function entry_contextmenu(e:PointerEvent, id:string) {
+	const asset = data.value.entries.find(e => e.id == id);
+	if (!asset) return;
+	contextMenu.value.asset = asset;
+	contextMenu.value.visible = true;
+	contextMenu.value.pos.x = e.clientX;
+	contextMenu.value.pos.y = e.clientY;
+}
+
+function ctxMenu_close() {
+	contextMenu.value = {
+		visible: false,
+		asset: null,
+		pos: {
+			x: 0,
+			y: 0
+		}
+	};
+}
+
+function ctxMenu_delete() {
+	deleteAsset.value = contextMenu.value.asset;
+}
+
+async function deleteModal_close(confirm:boolean) {
+	if (confirm && deleteAsset.value !== null) {
+		const id = deleteAsset.value.id;
+		const res = await fetch(apiServer + "/api_v2/asset/delete/", {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+			},
+			body: JSON.stringify({
+				data: { id }
+			})
+		});
+		if (!res.ok) {
+			console.error("error occured");
+			return;
+		}
+		const assetIdx = data.value.entries.findIndex(e => e.id == id);
+		data.value.entries.splice(assetIdx, 1);
+		triggerRef(data);
+	}
+	deleteAsset.value = null;
+
+}
+
+function ctxMenu_properties() {
+	proppedAsset.value = contextMenu.value.asset;
+}
+
 function entry_dblClick(id:string) {
 	const asset = data.value.entries.find(e => e.id == id);
 	if (asset)
 		proppedAsset.value = asset;
 }
-
 
 function assetDataModal_close() {
 	proppedAsset.value = null;
@@ -190,12 +257,23 @@ onMounted(async () => {
 				:options-component="AssetListOptions"
 				@column-resize="resizeColumn"
 				@sort-change="changeSort"
-				@entry-dbl-click="entry_dblClick"/>
+				@entry-dbl-click="entry_dblClick"
+				@entry-contextmenu="entry_contextmenu"/>
 			<AssetDataModal
 				v-if="proppedAsset"
 				:asset="proppedAsset"
 				@close="assetDataModal_close"
 				@update="assetDataModal_update"/>
+			<ContextMenu v-if="contextMenu.visible && contextMenu.asset" :pos="contextMenu.pos" @close="ctxMenu_close">
+				<AssetCtxContent
+					:asset="contextMenu.asset"
+					@delete="ctxMenu_delete"
+					@properties="ctxMenu_properties"/>
+			</ContextMenu>
+			<ConfirmModal v-if="deleteAsset" @close="deleteModal_close">
+				<template #heading>Delete asset</template>
+				Are you sure you want to delete this asset? This cannot be undone.
+			</ConfirmModal>
 		</div>
 	</div>
 </template>

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { apiServer } from "../utils/AppInit";
 import AppInfoModal from "./AppInfoModal.vue";
+import CtxMenuItem from "./controls/CtxMenuItem.vue";
+import CtxMenuSep from "./controls/CtxMenuSep.vue";
 import Dropdown from "./controls/DropdownMenu.vue";
-import DropdownItem from "./controls/DropdownItem.vue";
-import DropdownSeparator from "./controls/DropdownSeparator.vue";
 import extractCharThemeId from "../utils/extractCharThemeId";
 import { onBeforeRouteLeave, useRouter } from "vue-router";
 import openPlayerWindow from "../utils/openPlayerWindow";
@@ -11,8 +11,8 @@ import { ref, toValue, useTemplateRef } from "vue";
 import SettingsModal from "./SettingsModal.vue";
 import { useSidebar } from "../composables/useSidebar";
 import useTempStorage from "../composables/useTempStorage";
-import { wrapperVer } from "../utils/AppInit";
 import { useStorage } from "@vueuse/core";
+import { wrapperVer } from "../utils/AppInit";
 import CogIcon from "./icons/CogIcon.vue";
 import PeopleIcon from "./icons/PeopleIcon.vue";
 import FilmIcon from "./icons/FilmIcon.vue";
@@ -210,12 +210,16 @@ defineExpose({ width });
 						</button>
 					</li>
 				</template>
-				<RouterLink to="/characters/create" class="dropdown_item">Create a character</RouterLink>
-				<RouterLink to="/movies/create" class="dropdown_item">Create a video</RouterLink>
-				<DropdownSeparator/>
-				<DropdownItem @click="charUpload_click()">Upload a character</DropdownItem>
-				<DropdownItem @click="movieUpload_click()">Upload a video</DropdownItem>
-				<DropdownItem @click="starterUpload_click()">Upload a starter</DropdownItem>
+				<RouterLink to="/characters/create">
+					<CtxMenuItem>Create a character</CtxMenuItem>
+				</RouterLink>
+				<RouterLink to="/movies/create">
+					<CtxMenuItem>Create a video</CtxMenuItem>
+				</RouterLink>
+				<CtxMenuSep/>
+				<CtxMenuItem @click="charUpload_click()">Upload a character</CtxMenuItem>
+				<CtxMenuItem @click="movieUpload_click()">Upload a video</CtxMenuItem>
+				<CtxMenuItem @click="starterUpload_click()">Upload a starter</CtxMenuItem>
 			</Dropdown>
 		</ul>
 		<ul class="links">
