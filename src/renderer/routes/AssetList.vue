@@ -37,15 +37,15 @@ const scale = useStorage("assetListScale", 60);
 const sort = useStorage<[EntryKey<Asset>, boolean]>("assetListSort", ["title", true]);
 
 const isLoading = ref(true);
-const proppedAsset = ref<Asset | null>(null);
-const deleteAsset = ref<Asset | null>(null);
+const proppedEntry = ref<Asset | null>(null);
+const deleteEntry = ref<Asset | null>(null);
 const contextMenu = ref<{
 	visible: boolean
-	asset: Asset | null
+	entry: Asset | null
 	pos: { x:number, y:number }
 }>({
 	visible: false,
-	asset: null,
+	entry: null,
 	pos: {
 		x: 0,
 		y: 0
@@ -124,7 +124,7 @@ function changeSort(key:EntryKey<Asset>) {
 function entry_contextmenu(e:PointerEvent, id:string) {
 	const asset = data.value.entries.find(e => e.id == id);
 	if (!asset) return;
-	contextMenu.value.asset = asset;
+	contextMenu.value.entry = asset;
 	contextMenu.value.visible = true;
 	contextMenu.value.pos.x = e.clientX;
 	contextMenu.value.pos.y = e.clientY;
@@ -133,7 +133,7 @@ function entry_contextmenu(e:PointerEvent, id:string) {
 function ctxMenu_close() {
 	contextMenu.value = {
 		visible: false,
-		asset: null,
+		entry: null,
 		pos: {
 			x: 0,
 			y: 0
@@ -141,13 +141,28 @@ function ctxMenu_close() {
 	};
 }
 
-function ctxMenu_delete() {
-	deleteAsset.value = contextMenu.value.asset;
+function ctxMenu_action(action:string) {
+	switch (action) {
+		case "delete": {
+			deleteEntry.value = contextMenu.value.entry;
+			break;
+		}
+		case "properties": {
+			proppedEntry.value = contextMenu.value.entry;
+			break;
+		}
+	}
+}
+
+function entry_dblClick(id:string) {
+	const asset = data.value.entries.find(e => e.id == id);
+	if (asset)
+		proppedEntry.value = asset;
 }
 
 async function deleteModal_close(confirm:boolean) {
-	if (confirm && deleteAsset.value !== null) {
-		const id = deleteAsset.value.id;
+	if (confirm && deleteEntry.value !== null) {
+		const id = deleteEntry.value.id;
 		const res = await fetch(apiServer + "/api_v2/asset/delete/", {
 			method: "POST",
 			headers: {
@@ -159,37 +174,23 @@ async function deleteModal_close(confirm:boolean) {
 		});
 		if (!res.ok) {
 			console.error("error occured");
+			deleteEntry.value = null;
 			return;
 		}
 		const assetIdx = data.value.entries.findIndex(e => e.id == id);
 		data.value.entries.splice(assetIdx, 1);
 		triggerRef(data);
 	}
-	deleteAsset.value = null;
-
-}
-
-function ctxMenu_properties() {
-	proppedAsset.value = contextMenu.value.asset;
-}
-
-function entry_dblClick(id:string) {
-	const asset = data.value.entries.find(e => e.id == id);
-	if (asset)
-		proppedAsset.value = asset;
+	deleteEntry.value = null;
 }
 
 function assetDataModal_close() {
-	proppedAsset.value = null;
+	proppedEntry.value = null;
 }
 
-/**
- * called when the asset info has been updated in the preview modal
- * @param param0 object containing new asset info
- */
 function assetDataModal_update(newInfo:Partial<Asset>) {
-	if (proppedAsset.value === null) return;
-	const assetId = proppedAsset.value.id;
+	if (proppedEntry.value === null) return;
+	const assetId = proppedEntry.value.id;
 	const assetIdx = data.value.entries.findIndex(e => e.id == assetId);
 	if (assetIdx == -1) return;
 	data.value.entries[assetIdx] = {
@@ -257,20 +258,17 @@ onMounted(async () => {
 				:options-component="AssetListOptions"
 				@column-resize="resizeColumn"
 				@sort-change="changeSort"
-				@entry-dbl-click="entry_dblClick"
+				@entry-dblclick="entry_dblClick"
 				@entry-contextmenu="entry_contextmenu"/>
 			<AssetDataModal
-				v-if="proppedAsset"
-				:asset="proppedAsset"
+				v-if="proppedEntry"
+				:asset="proppedEntry"
 				@close="assetDataModal_close"
 				@update="assetDataModal_update"/>
-			<ContextMenu v-if="contextMenu.visible && contextMenu.asset" :pos="contextMenu.pos" @close="ctxMenu_close">
-				<AssetCtxContent
-					:asset="contextMenu.asset"
-					@delete="ctxMenu_delete"
-					@properties="ctxMenu_properties"/>
+			<ContextMenu v-if="contextMenu.visible && contextMenu.entry" :pos="contextMenu.pos" @close="ctxMenu_close">
+				<AssetCtxContent :asset="contextMenu.entry" @action="ctxMenu_action"/>
 			</ContextMenu>
-			<ConfirmModal v-if="deleteAsset" @close="deleteModal_close">
+			<ConfirmModal v-if="deleteEntry" @close="deleteModal_close">
 				<template #heading>Delete asset</template>
 				Are you sure you want to delete this asset? This cannot be undone.
 			</ConfirmModal>
@@ -278,7 +276,7 @@ onMounted(async () => {
 	</div>
 </template>
 
-<style lang="css" scoped>
+<style scoped>
 :deep(.dl_row.asset) td.title img {
 	display: block;
 	margin-right: 7px;

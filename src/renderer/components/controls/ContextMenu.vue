@@ -53,7 +53,7 @@ onUnmounted(() => {
 	box-shadow: 0 2px 6px #0004;
 	backdrop-filter: blur(3px);
 	border-radius: 4px;
-	animation: .12s cubic-bezier(0.1, 0.8, 0.15, 1) ctxfadein;
+	animation: .15s cubic-bezier(0.13, 0.81, 0.5, 1.01) ctxfadein;
 	z-index: 10;
 	position: absolute;
 	padding: 5px 0;
@@ -67,7 +67,7 @@ html.dark .context_menu {
 
 @keyframes ctxfadein {
 	0% {
-		transform: scaleX(0.4) scaleY(0.25) translateY(-50%) translateX(-50%);
+		transform: scaleX(0.75) scaleY(0.8) translateY(-15%) translateX(-18%);
 		opacity: 0;
 	}
 	100% {

@@ -10,6 +10,7 @@ export interface Movie {
 	duration: string,
 	date: string,
 	title: string,
+	description: string,
 	sceneCount: number,
 	watermark?: string,
 	folder?: string,
@@ -129,6 +130,7 @@ export default class MovieModel {
 			duration: meta.durationString,
 			date: meta.date.toISOString(),
 			title: meta.title,
+			description: meta.title,
 			sceneCount: meta.sceneCount,
 		};
 		if (Settings.defaultWatermark != "none") {
@@ -159,18 +161,19 @@ export default class MovieModel {
 			fs.writeFileSync(join(this.folder, id + ".xml"), xml);
 			fs.writeFileSync(join(this.folder, id + ".png"), thumb);
 			this.extractMeta(id).then((meta) => {
-				const info:Movie = {
+				const properties:Movie = {
 					id,
 					duration: meta.durationString,
 					date: meta.date.toISOString(),
 					title: meta.title,
+					description: meta.description,
 					sceneCount: meta.sceneCount,
 				};
 				if (isStarter) {
-					info.folder = "starters"
+					properties.folder = "starters"
 				}
 
-				Database.insert("movies", info);
+				Database.insert("movies", properties);
 				resolve(id);
 			});
 		});
@@ -219,6 +222,8 @@ export default class MovieModel {
 		duration: number,
 		sceneCount: number,
 		title: string,
+		tags: string[],
+		description: string,
 		id: string
 	}> {
 		const filepath = join(this.folder, `${id}.xml`);
@@ -227,7 +232,7 @@ export default class MovieModel {
 		}
 		const buffer = fs.readFileSync(filepath);
 
-		// title
+		// TODO rewrite this
 		let title = buffer.subarray(
 			buffer.indexOf("<title>") + 16,
 			buffer.indexOf("]]></title>")
@@ -235,6 +240,14 @@ export default class MovieModel {
 		if (title.length == 0) {
 			title = "Untitled";
 		}
+		let tags = buffer.subarray(
+			buffer.indexOf("<tag>") + 14,
+			buffer.indexOf("]]></tag>")
+		).toString().split(",").map(t => t.trim());
+		let description = buffer.subarray(
+			buffer.indexOf("<desc>") + 15,
+			buffer.indexOf("]]></desc>")
+		).toString().trim();
 
 		// get the duration string
 		const durBeg = buffer.indexOf('duration="') + 10;
@@ -257,10 +270,34 @@ export default class MovieModel {
 			id,
 			duration,
 			title,
+			tags,
+			description,
 			date: fs.statSync(filepath).mtime,
 			durationString: durationStr,
 			sceneCount: count,
 		};
+	}
+	
+	/**
+	 * Gets movie metadata from an XML.
+	 * @param id movie id
+	 * @throws {RangeError} if it doesn't exist
+	 * @returns movie information 
+	 */
+	static async updateMeta(id:string, {
+		title,
+		description,
+		tags
+	}: { title:string, description:string, tags:string }): Promise<void> {
+		const filepath = join(this.folder, `${id}.xml`);
+		if (!fs.existsSync(filepath)) {
+			throw new RangeError("Movie does not exist");
+		}
+		const buffer = fs.readFileSync(filepath);
+
+		
+
+		
 	}
 
 	static meta2Xml(v:Movie) {

@@ -4,8 +4,7 @@ import CtxMenuItem from "./controls/CtxMenuItem.vue";
 import CtxMenuSep from "./controls/CtxMenuSep.vue";
 
 const emit = defineEmits<{
-	delete: []
-	properties: []
+	action: [string]
 }>();
 const props = defineProps<{
 	asset: Asset
@@ -15,8 +14,9 @@ const props = defineProps<{
 
 <template>
 	<div>
-		<CtxMenuItem @click="emit('delete')">Delete</CtxMenuItem>
+		<CtxMenuItem @click="emit('action', 'delete')">Delete</CtxMenuItem>
 		<CtxMenuSep/>
-		<CtxMenuItem @click="emit('properties')">Properties</CtxMenuItem>
+		<CtxMenuItem @click="emit('action', 'properties')">Properties</CtxMenuItem>
 	</div>
 </template>
+

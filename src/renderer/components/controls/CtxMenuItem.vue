@@ -13,7 +13,7 @@
 	line-height: 16px;
 	font-size: 15px;
 	margin: 0 4px;
-	padding: 6px 15px 6px 10px;
+	padding: 6px 20px 6px 10px;
 }
 .dropdown_item:hover {
 	background: hsl(213deg 92% 56%);

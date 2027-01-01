@@ -3,6 +3,7 @@ export interface Movie {
 	duration: string,
 	date: string,
 	title: string,
+	description: string,
 	sceneCount: string,
 	watermark?: string,
 	folder?: string,

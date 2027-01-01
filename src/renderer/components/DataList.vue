@@ -31,7 +31,8 @@ const emit = defineEmits<{
 	/** id of the new entry field to sort by */
 	sortChange: [EntryKey<Entry>]
 	enterFolder: [string]
-	entryDblClick: [string]
+	entryAction: [string, string]
+	entryDblclick: [string]
 	/** event, entry id */
 	entryContextmenu: [PointerEvent, string]
 }>();
@@ -77,16 +78,11 @@ function selectAll_click() {
 }
 
 /**
- * called when a movie is deleted, removes it from list
+ * emits entryAction event
  * @param ids movie ids
  */
-function entry_delete(ids:string[]) {
-	for (const id of ids) {
-		const entryI = props.data.value.entries.findIndex((v) => v.id == id);
-		props.data.value.entries.splice(entryI, 1);
-		const selI = selection.entries.findIndex((v) => v == id);
-		selection.entries.splice(selI, 1);
-	}
+function entry_action(id:string, action:string) {
+	emit("entryAction", id, action);
 }
 
 /**
@@ -130,9 +126,9 @@ function entry_ctrlClick(id:string) {
 /**
  * clears selection
  */
-function entry_dblClick(id:string) {
+function entry_dblclick(id:string) {
 	resetSelection();
-	emit("entryDblClick", id);
+	emit("entryDblclick", id);
 }
 
 /**
@@ -180,6 +176,9 @@ function entry_shiftClick(id:string) {
 }
 
 function entry_contextmenu(e:PointerEvent, id:string) {
+	if (selection.entries.length > 1) {
+		return; // TODO
+	}
 	emit("entryContextmenu", e, id);
 }
 
@@ -441,7 +440,7 @@ defineExpose({ resetSelection });
 							<component
 								:is="optionsComponent"
 								:entry="selection.entries"
-								@entry-delete="entry_delete"/>
+								@entry-action="entry_action"/>
 						</th>
 					</template>
 
@@ -490,11 +489,12 @@ defineExpose({ resetSelection });
 					:entry="entry"
 					:checked="selection.entries.includes(entry.id)"
 					ref="list-row"
-					@delete="entry_delete([ entry.id ])"
-					@click="entry_click(entry.id)"
-					@ctrl-click="entry_ctrlClick(entry.id)"
-					@dbl-click="entry_dblClick(entry.id)"
-					@shift-click="entry_shiftClick(entry.id)"
+					@action="entry_action(entry.id, $event)"
+					@select="entry_ctrlClick(entry.id)"
+					@dblclick="entry_dblclick(entry.id)"
+					@click.ctrl.exact="entry_ctrlClick(entry.id)"
+					@click.shift.exact="entry_shiftClick(entry.id)"
+					@click.exact="entry_click(entry.id)"
 					@contextmenu="entry_contextmenu($event, entry.id)"/>
 
 				<!-- sample cell used to get the row height on grid views -->

@@ -56,6 +56,22 @@ group.route("GET", "/api/movie/get_info", (req, res) => {
 	}
 });
 
+group.route("POST", "/api/movie/update", (req, res) => {
+	const id = req.body.data;
+	if (!id) {
+		return res.status(400).json({ msg:"Movie ID missing." });
+	}
+
+	try {
+		const movie = Database.get("movies", id);
+		res.json(movie);
+	} catch (e) {
+		if (e instanceof RangeError)
+			return res.status(404).json({ msg:"movie not found" });
+		res.status(500).json({ msg:"error occurred" })
+	}
+});
+
 /*
 list
 */

@@ -20,8 +20,8 @@ const props = withDefaults(defineProps<{
 		<slot></slot>
 
 		<template #foot>
-			<Button :primary="invertPrimary" @click="$emit('close', true)">Continue</Button>
-			<Button :primary="!invertPrimary" @click="$emit('close', false)">Cancel</Button>
+			<Button :primary="!invertPrimary" @click="$emit('close', true)">Continue</Button>
+			<Button :primary="invertPrimary" @click="$emit('close', false)">Cancel</Button>
 		</template>
 	</BaseModal>
 </template>

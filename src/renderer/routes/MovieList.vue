@@ -18,8 +18,14 @@ import Navbar from "../components/Navbar.vue";
 import NavbarDataListSettings from "../components/NavbarDataListSettings.vue";
 import { useStorage } from "@vueuse/core";
 import { useRoute, useRouter } from "vue-router";
+import MovieDataModal from "../components/MovieDataModal.vue";
+import MovieCtxContent from "../components/MovieCtxContent.vue";
+import ContextMenu from "../components/controls/ContextMenu.vue";
+import openPlayerWindow from "../utils/openPlayerWindow.ts";
+import ConfirmModal from "../components/ConfirmModal.vue";
 
 const listTree = useTemplateRef("list-tree");
+const onMovieDblclick = useStorage("onMovieDblclick", "play");
 const route = useRoute();
 const router = useRouter()
 
@@ -36,6 +42,20 @@ const sort = useStorage<[EntryKey<Movie>, boolean]>("movieListSort", ["title", t
 
 const folder = ref<string>("");
 const isLoading = ref(true);
+const proppedEntry = ref<Movie | null>(null);
+const deleteEntry = ref<Movie | null>(null);
+const contextMenu = ref<{
+	visible: boolean
+	entry: Movie | null
+	pos: { x:number, y:number }
+}>({
+	visible: false,
+	entry: null,
+	pos: {
+		x: 0,
+		y: 0
+	}
+});
 const data = shallowRef<{
 	folders: [],
 	entries: Movie[]
@@ -126,6 +146,120 @@ function changeSort(key:EntryKey<Movie>) {
 	triggerRef(data);
 }
 
+function entry_action(id:string, action:string) {
+	switch(action) {
+		case "play": {
+			openPlayerWindow(id);
+			break;
+		}
+		case "edit": {
+			router.push(`/movies/edit/${id}`);
+			break;
+		}
+		case "download": {
+			const movie = data.value.entries.find(e => e.id == id);
+			if (!movie) return;
+			const elem = document.createElement("a");
+			elem.setAttribute("download", movie.title + ".zip");
+			// elem.href = apiServer + "/file/movie/file/" + idsAsArray().join(',');
+			elem.href = apiServer + "/file/movie/file/" + id;
+			elem.click();
+			elem.remove();
+			break;
+		}
+		case "delete": {
+			const movie = data.value.entries.find(e => e.id == id);
+			if (!movie) return;
+			deleteEntry.value = movie;
+		}
+	}
+}
+
+function entry_contextmenu(e:PointerEvent, id:string) {
+	const movie = data.value.entries.find(e => e.id == id);
+	if (!movie) return;
+	contextMenu.value.entry = movie;
+	contextMenu.value.visible = true;
+	contextMenu.value.pos.x = e.clientX;
+	contextMenu.value.pos.y = e.clientY;
+}
+
+function ctxMenu_close() {
+	contextMenu.value = {
+		visible: false,
+		entry: null,
+		pos: {
+			x: 0,
+			y: 0
+		}
+	};
+}
+
+function ctxMenu_action(action:string) {
+	if (!contextMenu.value.entry) return;
+	switch (action) {
+		case "play":
+		case "edit":
+		case "download": {
+			entry_action(contextMenu.value.entry.id, action);
+			break;
+		}
+		case "delete": {
+			deleteEntry.value = contextMenu.value.entry;
+			break;
+		}
+		case "properties": {
+			proppedEntry.value = contextMenu.value.entry;
+			break;
+		}
+	}
+}
+
+function entry_dblClick(id:string) {
+	entry_action(id, onMovieDblclick.value);
+}
+
+async function deleteModal_close(confirm:boolean) {
+	if (confirm && deleteEntry.value !== null) {
+		const id = deleteEntry.value.id;
+		console.log(id)
+		const res = await fetch(apiServer + "/api/movie/delete", {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+			},
+			body: JSON.stringify({
+				id
+			})
+		});
+		if (!res.ok) {
+			console.error("error occured");
+			deleteEntry.value = null;
+			return;
+		}
+		const assetIdx = data.value.entries.findIndex(e => e.id == id);
+		data.value.entries.splice(assetIdx, 1);
+		triggerRef(data);
+	}
+	deleteEntry.value = null;
+}
+
+function movieDataModal_close() {
+	proppedEntry.value = null;
+}
+
+function movieDataModal_update(newInfo:Partial<Movie>) {
+	if (proppedEntry.value === null) return;
+	const assetId = proppedEntry.value.id;
+	const assetIdx = data.value.entries.findIndex(e => e.id == assetId);
+	if (assetIdx == -1) return;
+	data.value.entries[assetIdx] = {
+		...data.value.entries[assetIdx],
+		...newInfo as Movie
+	};
+	triggerRef(data);
+}
+
 /**
  * initializes the list using either the movie or starter list
  * if a movie list is being loaded, it allows a folder to be specified
@@ -183,15 +317,6 @@ watch(
 	{ immediate:true }
 );
 
-function enterFolder(folderId:string) {
-	router.push({
-		name: "movie_list",
-		params: {
-			folderId
-		}
-	});
-}
-
 </script>
 
 <template>
@@ -214,12 +339,26 @@ function enterFolder(folderId:string) {
 				:options-component="MovieListOptions"
 				@column-resize="resizeColumn"
 				@sort-change="changeSort"
-				@enter-folder="enterFolder"/>
+				@entry-action="entry_action"
+				@entry-dblclick="entry_dblClick"
+				@entry-contextmenu="entry_contextmenu"/>
+			<MovieDataModal
+				v-if="proppedEntry"
+				:movie="proppedEntry"
+				@close="movieDataModal_close"
+				@update="movieDataModal_update"/>
+			<ContextMenu v-if="contextMenu.visible && contextMenu.entry" :pos="contextMenu.pos" @close="ctxMenu_close">
+				<MovieCtxContent :movie="contextMenu.entry" @action="ctxMenu_action"/>
+			</ContextMenu>
+			<ConfirmModal v-if="deleteEntry" @close="deleteModal_close">
+				<template #heading>Delete video</template>
+				Are you sure you want to delete this video? This cannot be undone.
+			</ConfirmModal>
 		</div>
 	</div>
 </template>
 
-<style lang="css" scoped>
+<style scoped>
 :deep(.dl_cell.folder) svg {
 	height: calc((((4 * var(--scale)) - 2px) / 16) * 9)
 }

@@ -8,11 +8,8 @@ import locale from "../locale/en_US";
 import CheckboxInput from "./controls/CheckboxInput.vue";
 
 const emit = defineEmits<{
-	delete: []
-	click: []
-	ctrlClick: []
-	dblClick: []
-	shiftClick: []
+	action: [string]
+	select: []
 }>();
 const props = defineProps<{
 	checked: boolean
@@ -23,21 +20,6 @@ defineExpose({ id:props.entry.id });
 const columns = inject<EntryKey<Asset>[]>("columnKeys", []);
 const { flow } = inject("flow", { flow:ref(Flow.List) });
 const key = ref("assetlist-entry" + props.entry.id);
-const showPreview = ref(false);
-
-function entryElem_click() {
-	emit("click");
-}
-function entryElem_ctrlClick() {
-	emit("ctrlClick");
-}
-function entryElem_dblClick() {
-	showPreview.value = true;
-	emit("dblClick");
-}
-function entryElem_shiftClick() {
-	emit("shiftClick");
-}
 
 /**
  * returns normalized asset info to be displayed
@@ -62,11 +44,7 @@ function entryInfo(field:EntryKey<Asset>): string {
 		v-if="flow == Flow.Grid"
 		class="dl_cell movie"
 		:class="{ checked }"
-		draggable="true"
-		@dblclick="entryElem_dblClick"
-		@click.ctrl.exact="entryElem_ctrlClick"
-		@click.shift.exact="entryElem_shiftClick"
-		@click.exact="entryElem_click">
+		draggable="true">
 			<div class="img_row">
 				<AssetImage :asset="entry"/>
 				<span class="duration">{{ entryInfo('id') }}</span>
@@ -81,15 +59,11 @@ function entryInfo(field:EntryKey<Asset>): string {
 		v-else
 		:key="key"
 		class="dl_row asset"
-		:class="{ checked }"
-		@dblclick="entryElem_dblClick"
-		@click.ctrl.exact="entryElem_ctrlClick"
-		@click.shift.exact="entryElem_shiftClick"
-		@click.exact="entryElem_click">
+		:class="{ checked }">
 		<td class="hidden">
 			<CheckboxInput
 				v-bind:model-value="checked"
-				@update:model-value="entryElem_ctrlClick"
+				@update:model-value="emit('select')"
 				@dblclick.stop
 				@click.stop/>
 		</td>
